@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Google 2026 年 70 個 AI 提示詞與技巧繁體中文儀表板：搜尋、分類、欄位填寫、一鍵複製，可發布到 GitHub Pages。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230d9488'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3E✦%3C/text%3E%3C/svg%3E">
+<title>Google AI 提示詞儀表板</title>
+<style>
+:root{
+  --bg:#eef4f3; --surface:#ffffff; --surface2:#e6efed; --ink:#17302d; --dim:#5b716d;
+  --line:#d3e0dc; --teal:#0d9488; --teal-dark:#0f766e; --teal-soft:#d9f0ec;
+  --amber:#b45309; --danger:#b91c1c; --shadow:0 1px 3px rgba(15,60,55,.08),0 6px 18px rgba(15,60,55,.06);
+  --radius:16px;
+}
+html[data-theme="dark"]{
+  --bg:#0d1514; --surface:#16211f; --surface2:#1d2b28; --ink:#e6f0ee; --dim:#9db3ae;
+  --line:#2a3d39; --teal:#14b8a6; --teal-dark:#2dd4bf; --teal-soft:#123b36;
+  --amber:#fbbf24; --danger:#f87171; --shadow:0 1px 3px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,-apple-system,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 48px}
+
+/* ---------- hero ---------- */
+.hero{padding:34px 0 18px}
+.hero .kicker{display:inline-flex;align-items:center;gap:6px;background:var(--teal-soft);color:var(--teal-dark);
+  font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px}
+.hero h1{font-size:clamp(28px,5vw,42px);line-height:1.2;margin:14px 0 8px;letter-spacing:.01em}
+.hero p{color:var(--dim);line-height:1.7;margin:0;max-width:46em}
+.hero p a{color:var(--teal-dark);font-weight:600}
+.hero-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:14px;color:var(--dim)}
+.stat b{color:var(--ink);font-size:17px;margin-right:4px}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);
+  border-radius:12px;padding:9px 16px;font-weight:600;font-size:15px;min-height:42px;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--teal)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{background:var(--teal-dark)}
+.btn.danger{color:var(--danger)}
+.btn.small{padding:6px 12px;min-height:38px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.55;cursor:default}
+
+/* ---------- toolbar ---------- */
+.toolbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.search-row{display:flex;gap:8px;flex-wrap:wrap}
+.search{flex:1 1 220px;display:flex;align-items:center;gap:8px;background:var(--surface);
+  border:1px solid var(--line);border-radius:12px;padding:0 14px;min-height:44px}
+.search input{flex:1;border:0;outline:0;background:transparent;font-size:16px;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;
+  font-size:14.5px;font-weight:600;min-height:38px;display:inline-flex;align-items:center;gap:6px}
+.chip .n{font-size:12px;background:var(--surface2);color:var(--dim);border-radius:999px;padding:1px 7px}
+.chip.active{background:var(--teal);border-color:var(--teal);color:#fff}
+.chip.active .n{background:rgba(255,255,255,.25);color:#fff}
+.result-note{color:var(--dim);font-size:14px;margin:16px 2px 0}
+
+/* ---------- cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;text-align:left;width:100%}
+.card:hover{border-color:var(--teal)}
+.card-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.badge{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--teal-soft);color:var(--teal-dark)}
+.badge.tool{background:var(--surface2);color:var(--dim)}
+.badge.num{background:var(--ink);color:var(--bg)}
+.card h3{margin:2px 0 0;font-size:17.5px;line-height:1.45}
+.card .desc{color:var(--dim);font-size:14.5px;line-height:1.65;margin:0;flex:1;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card-foot{display:flex;align-items:center;gap:8px;margin-top:4px}
+.fields-note{font-size:13px;color:var(--teal-dark);font-weight:600}
+.icon-btn{margin-left:auto;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);
+  background:var(--surface);font-size:18px;display:inline-flex;align-items:center;justify-content:center;color:var(--dim)}
+.icon-btn + .icon-btn{margin-left:0}
+.icon-btn.faved{color:var(--amber);border-color:var(--amber)}
+.empty{grid-column:1/-1;text-align:center;color:var(--dim);padding:56px 16px;background:var(--surface);
+  border:1px dashed var(--line);border-radius:var(--radius);line-height:1.8}
+footer{color:var(--dim);font-size:13.5px;line-height:1.8;margin-top:36px;border-top:1px solid var(--line);padding-top:16px}
+footer a{color:var(--teal-dark)}
+
+/* ---------- modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(8,25,22,.55);z-index:50;display:none;
+  align-items:flex-end;justify-content:center;padding:0}
+.overlay.open{display:flex}
+.sheet{background:var(--surface);width:100%;max-width:760px;max-height:92dvh;overflow-y:auto;
+  border-radius:20px 20px 0 0;padding:20px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:720px){.overlay{align-items:center;padding:24px}.sheet{border-radius:20px}}
+.sheet-head{display:flex;align-items:flex-start;gap:10px}
+.sheet-head h2{margin:6px 0 4px;font-size:22px;line-height:1.4;flex:1}
+.close{width:40px;height:40px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--surface2);font-size:17px}
+.sheet .desc{color:var(--dim);line-height:1.7;margin:4px 0 0}
+.panel{background:var(--teal-soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:16px}
+.panel h3{margin:0 0 4px;font-size:15.5px;color:var(--teal-dark)}
+.panel .hint{font-size:13px;color:var(--dim);margin:0 0 10px}
+.field{margin-top:14px}
+.field label{display:block;font-weight:700;font-size:14.5px;margin-bottom:7px}
+.suggest{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}
+.suggest button{border:1px solid var(--line);background:var(--surface);border-radius:999px;
+  padding:6px 13px;font-size:14px;min-height:36px}
+.suggest button:hover,.suggest button.picked{border-color:var(--teal);color:var(--teal-dark);font-weight:700}
+.field input,.field textarea,.form input,.form textarea,.form select{
+  width:100%;border:1px solid var(--line);border-radius:11px;background:var(--surface);
+  padding:10px 13px;font-size:16px;outline:none}
+.field input:focus,.field textarea:focus,.form input:focus,.form textarea:focus{border-color:var(--teal)}
+details.style-box{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--surface2)}
+details.style-box summary{font-weight:700;cursor:pointer;min-height:36px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+details.style-box summary .sub{font-weight:400;color:var(--dim);font-size:13px}
+.preset-grid{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.preset{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;
+  font-size:14px;min-height:38px;display:inline-flex;align-items:center;gap:7px}
+.preset.active{border-color:var(--teal);color:var(--teal-dark);font-weight:700;background:var(--teal-soft)}
+.sw{display:inline-flex;gap:2px}
+.sw i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.18);display:block}
+.preset-desc{font-size:13.5px;color:var(--dim);line-height:1.6;margin:0 0 10px}
+.check{display:flex;gap:10px;align-items:center;padding:10px 4px;font-size:14.5px;cursor:pointer;line-height:1.5}
+.check input{width:20px;height:20px;accent-color:var(--teal);flex:none}
+.preview-label{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font-weight:700;font-size:15px}
+.preview-label .prog{font-size:13px;color:var(--dim);font-weight:400}
+.preview{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+  white-space:pre-wrap;word-break:break-word;line-height:1.75;font-size:15.5px;max-height:300px;overflow-y:auto}
+.preview mark{background:transparent;color:var(--amber);font-weight:700}
+.sheet-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.sheet-actions .primary{flex:1;justify-content:center;min-height:50px;font-size:16px}
+.mini-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tag-on{font-size:12.5px;font-weight:700;color:var(--teal-dark);background:var(--teal-soft);padding:3px 9px;border-radius:999px}
+
+/* ---------- form ---------- */
+.tabs{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:9px 16px;font-weight:700;min-height:42px}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff}
+.form{display:grid;gap:13px;margin-top:14px}
+.form label{font-weight:700;font-size:14.5px;display:grid;gap:7px}
+.form .hint{font-weight:400;color:var(--dim);font-size:13px;line-height:1.6}
+.form-2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+@media(max-width:560px){.form-2{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
+.principles{display:grid;gap:2px;margin-top:6px}
+.principles .check{align-items:flex-start}
+.principles .check input{margin-top:2px}
+.principles .q{display:block;color:var(--dim);font-size:13.5px;font-weight:400}
+.steps{line-height:1.85;padding-left:22px;margin:12px 0}
+.steps code{background:var(--surface2);padding:1px 7px;border-radius:6px;font-size:14px}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:999px;font-weight:600;font-size:15px;
+  opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="kicker">✦ GitHub Pages 單檔版 · 免後端</span>
+    <h1>Google AI 提示詞儀表板</h1>
+    <p>Google 官方 <a href="https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026/" target="_blank" rel="noopener">2026 年 70 個 AI 技巧</a>繁體中文整理，加上八項提示詞檢核原則，以及 32 則台灣在地題材自寫範例（節慶賀卡、藥袋整理、Notebook、去 AI 味、專家角色等）。點開卡片填欄位、選風格，一鍵複製就能貼到 Gemini 使用；也可以把這一頁下載成 <b>index.html</b>，上傳 GitHub 就能公開發布。</p>
+    <div class="hero-row">
+      <span class="stat"><b id="stat-total">–</b>則提示詞</span>
+      <span class="stat"><b id="stat-fav">0</b>則收藏</span>
+      <span class="stat"><b id="stat-cat">–</b>個分類</span>
+      <span class="spacer"></span>
+      <a class="btn" href="https://gemini.google.com/" target="_blank" rel="noopener">✦ 開啟 Gemini</a>
+      <button class="btn primary" id="btn-publish" type="button">發布到 GitHub</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="search-row">
+      <label class="search">🔍<input id="search" type="search" placeholder="搜尋標題、說明、提示詞、工具…" aria-label="搜尋提示詞"></label>
+      <button class="btn" id="btn-add" type="button">＋ 新增</button>
+      <button class="btn" id="btn-personality" type="button">🎭 個性</button>
+      <button class="btn" id="btn-export" type="button">匯出</button>
+      <button class="btn" id="btn-import" type="button">匯入</button>
+      <input id="import-file" type="file" accept="application/json,.json" hidden>
+      <button class="btn" id="btn-theme" type="button" aria-label="切換夜間模式">🌙</button>
+    </div>
+    <nav class="chips" id="chips" aria-label="分類篩選"></nav>
+  </div>
+
+  <p class="result-note" id="result-note"></p>
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    內容來源：<a href="https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026/" target="_blank" rel="noopener">Google 官方部落格《70 ways to use AI in 2026》</a>，繁體中文整理改寫；「自寫範例」為本站依台灣在地題材原創撰寫。<br>
+    這是純靜態單檔網站：新增、編輯、收藏與設定都存在你這台裝置的瀏覽器裡；換裝置或發布前，請先「匯出」JSON 備份，或用「發布到 GitHub」下載已內含目前資料的 index.html。
+  </footer>
+</div>
+
+<!-- 詳情 -->
+<div class="overlay" id="overlay-detail" role="dialog" aria-modal="true">
+  <div class="sheet" id="sheet-detail"></div>
+</div>
+<!-- 新增/編輯 -->
+<div class="overlay" id="overlay-editor" role="dialog" aria-modal="true">
+  <div class="sheet" id="sheet-editor"></div>
+</div>
+<!-- 個性 -->
+<div class="overlay" id="overlay-personality" role="dialog" aria-modal="true">
+  <div class="sheet" id="sheet-personality"></div>
+</div>
+<!-- 發布 -->
+<div class="overlay" id="overlay-publish" role="dialog" aria-modal="true">
+  <div class="sheet" id="sheet-publish"></div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* 在任何渲染前先保存本頁原始碼，供「下載 index.html」使用 */
+var PAGE_SOURCE = "<!doctype html>\n" + document.documentElement.outerHTML;
+
+/* ================= 資料 ================= */
+var SEED_PROMPTS = /*SEED_START*/[{"id": 1, "num": 1, "title": "粗糙筆記變精緻履歷條目", "category": "工作效率", "tool": "Gemini", "description": "把未整理的工作成就筆記加上目標職缺描述交給 Gemini，強化動詞、量化成果並對齊職位需求。", "prompt": "你是一位專業履歷撰寫者。用我未經編輯的過去工作筆記，幫我寫出 4 條高影響力的履歷條目，目標職位是［職位名稱］。每條以強而有力的行動動詞開頭，語氣精煉專業，並符合 ATS 履歷篩選系統的友善格式。我的筆記如下：［貼上筆記］", "source": "google2026", "favorite": false}, {"id": 2, "num": 2, "title": "Workspace 語音免手操作", "category": "工作效率", "tool": "Gmail / Docs / Keep", "description": "在 Gmail、Google 文件與 Keep 用說的口述草稿、從收件匣撈重點、隨手記下想法，移動中也能處理行政事務。", "prompt": "（在 Gmail／文件／Keep 開啟語音輸入後說）幫我把剛才口述的內容整理成一封條理清楚的郵件草稿：先一句話講目的，再條列重點，最後寫明希望對方回覆的事項與期限。", "source": "google2026", "favorite": false}, {"id": 3, "num": 3, "title": "Meet 即時翻譯 63 種語言", "category": "工作效率", "tool": "Google Meet", "description": "Gemini Live Translate 讓 Meet 通話即時語音翻譯，63 種語言任意組合，每位與會者可各自開啟偏好語言的譯音與字幕。", "prompt": "（Meet 通話中開啟「翻譯語音與字幕」，選擇［目標語言］）請用簡單、清楚的句子發言，方便即時翻譯；專有名詞請先拼寫一次再繼續。", "source": "google2026", "favorite": false}, {"id": 4, "num": 4, "title": "Sheets 一次填 3,000 格附引用", "category": "工作效率", "tool": "Google Sheets", "description": "用 Fill with Gemini 與 =AI 函數一次填寫、分類或研究多達 3,000 個儲存格，每格附網頁來源引用方便查核。", "prompt": "（在 Sheets 選取範圍後用 Fill with Gemini）請依第一欄的［公司／產品名稱］，填入［欄位一］、［欄位二］、［欄位三］，每格附上可點擊的網頁來源引用；查不到的格子留空並註明「無資料」，不要猜測。", "source": "google2026", "favorite": false}, {"id": 5, "num": 5, "title": "Docs 與 Drive 原生協作 Markdown", "category": "工作效率", "tool": "Google Docs / Drive", "description": "Markdown（.md）是 AI 提示詞與技術文件的主幹，現在可在文件與雲端硬碟原生預覽、編輯、留言與看版本紀錄，不必轉檔。", "prompt": "請把以下內容整理成結構清楚的 Markdown 文件：用 # 與 ## 分層標題、條列重點、程式碼放進程式碼區塊，方便我存進 Google Drive 與同事協作：［貼上內容］", "source": "google2026", "favorite": false}, {"id": 6, "num": 6, "title": "Chrome Skills：一鍵重跑常用提示詞", "category": "工作效率", "tool": "Chrome", "description": "把喜歡的提示詞存成 Chrome Skill，之後在任何頁面按 / 或 + 就能重跑，例如算食譜蛋白質、跨分頁比規格。", "prompt": "請分析目前這個頁面：［擷取重點／計算營養成分／與其他開啟的分頁做規格對照表］，用條列呈現，並標出資料出處的段落。（存成 Skill 後一鍵重跑）", "source": "google2026", "favorite": false}, {"id": 7, "num": 7, "title": "Gmail 用白話搜信、摘要長串對話", "category": "工作效率", "tool": "Gmail", "description": "不必想關鍵字，直接在 Gmail 搜尋列用自然語言提問取得 AI 摘要，也能快速看懂冗長的郵件串。", "prompt": "（在 Gmail 搜尋列輸入）上個月［寄件者／專案名稱］寄來、提到［主題］的信，重點是什麼？我需要回覆或處理什麼？請附上原始信件連結。", "source": "google2026", "favorite": false}, {"id": 8, "num": 8, "title": "Meet Quick notes 與一鍵後續追蹤", "category": "工作效率", "tool": "Google Meet", "description": "「Take notes for me」預設產出一頁精簡 Quick notes（關鍵決策與下一步），會後可一鍵草擬追蹤郵件並同步行動項目到 Google Tasks。", "prompt": "（會後對 Gemini 說）根據這場會議的 Quick notes，幫我草擬一封追蹤郵件：列出已決定的事項、每項行動的負責人與期限，並把行動項目同步到 Google Tasks。", "source": "google2026", "favorite": false}, {"id": 9, "num": 9, "title": "Google Vids 生成更長的 AI 影片", "category": "影像娛樂", "tool": "Google Vids", "description": "Omni 1.2 讓 Vids 支援更長、更高畫質的 AI 影片片段與精準剪輯、1080p 升頻；2027/1/31 前每月可生成 25 支。", "prompt": "幫我生成一支［秒數］秒的影片：場景是［場景描述］，鏡頭［運鏡方式］，氛圍［氛圍］，結尾停在［結尾畫面］。畫面比例 16:9，不要出現文字與浮水印。", "source": "google2026", "favorite": false}, {"id": 10, "num": 10, "title": "Gemini 筆記本集中專案脈絡", "category": "Gemini 助理", "tool": "Gemini", "description": "在 Gemini 側欄開「new notebook」，把相關對話、PDF、筆記集中一處並設定自訂指示，專案脈絡不再散落。", "prompt": "（在 Gemini 筆記本設定自訂指示）這個筆記本是關於［專案名稱］。回答時優先引用我上傳的資料並註明出處；資料沒寫的就明說「資料未提及」，不要自行補充。回覆用繁體中文。", "source": "google2026", "favorite": false}, {"id": 11, "num": 11, "title": "把舊 AI 的對話與偏好帶進 Gemini", "category": "Gemini 助理", "tool": "Gemini", "description": "切換到 Gemini 不必從零開始：用內建偏好提示詞到舊助理那邊取得你的偏好摘要，再上傳匯出的 ZIP 對話紀錄。", "prompt": "（貼到你原本的 AI 助理）請把你對我的了解整理成一份偏好摘要：我的工作、興趣、常用語氣、格式偏好與重要背景，條列輸出，讓我帶到另一個 AI 助理使用。", "source": "google2026", "favorite": false}, {"id": 12, "num": 12, "title": "Gemini Live：看什麼問什麼", "category": "Gemini 助理", "tool": "Gemini Live", "description": "開啟 Live 相機對著說明書、錯誤代碼或任何東西即時提問，也能分享螢幕請它指導操作，甚至把比價結果整理成文件。", "prompt": "（開啟 Gemini Live 相機對著目標）這是什麼？請一步步告訴我該怎麼處理；如果有危險或需要專業人員，先提醒我。最後把重點整理成一份文件給我。", "source": "google2026", "favorite": false}, {"id": 13, "num": 13, "title": "Gemini Live 語音整理今日信件行程", "category": "Gemini 助理", "tool": "Gemini Live", "description": "用說的聽今日 Gmail 與行事曆重點，也能免手搜尋、摘要、加星、封存或刪除郵件。", "prompt": "（對 Gemini Live 說）我今天有哪些信件和行程要注意？有沒有［學校／公司］寄來的緊急信件？把不重要的促銷信封存起來。", "source": "google2026", "favorite": false}, {"id": 14, "num": 14, "title": "Pixel 主畫面自訂 AI 小工具", "category": "Gemini 助理", "tool": "Pixel", "description": "長按主畫面選 Widgets → Create，用一句話描述想要的小工具，例如每月支出追蹤、旅行倒數或目標進度提醒。", "prompt": "（建立小工具時描述）幫我做一個［2027 目標追蹤］小工具：顯示目前進度、每週提醒我回報一次，並在達成里程碑時通知我。", "source": "google2026", "favorite": false}, {"id": 15, "num": 15, "title": "Chrome auto browse 代辦多步驟任務", "category": "Gemini 助理", "tool": "Chrome", "description": "把訂停車位、更新定期訂購、整理假期後勤等繁瑣瀏覽任務交給 Gemini in Chrome，敏感步驟會先請你確認。", "prompt": "（在 Chrome 交給 auto browse）幫我完成：［任務描述，例如查詢並預訂活動當天的停車位］。遇到付款、送出表單等敏感步驟前先停下來讓我確認，不要自行完成。", "source": "google2026", "favorite": false}, {"id": 16, "num": 16, "title": "Gemini Agent：持續對話的智慧代理", "category": "Gemini 助理", "tool": "Gemini Agent", "description": "Gemini app 的 Agent 分頁把快速問題、進行中計畫與背景差事放在同一串對話，可把期限放上行事曆、草擬回信、彙整每日重點。", "prompt": "幫我盯著這件事：［事項與期限］。把關鍵日期加到我的行事曆，需要回信時先草擬好給我確認，每天早上彙整進度與待辦給我。", "source": "google2026", "favorite": false}, {"id": 17, "num": 17, "title": "Rambler 自動清理語音輸入", "category": "Gemini 助理", "tool": "Pixel", "description": "Pixel 上的 Rambler 讓你自然說話回訊息，自動去除贅詞並排版成乾淨可直接送出的文字。", "prompt": "（用 Rambler 語音輸入後檢查）把這段口述整理成禮貌簡潔的訊息：保留我的原意與關鍵資訊，去除贅詞，分段清楚，不要加入我沒說的內容。", "source": "google2026", "favorite": false}, {"id": 18, "num": 18, "title": "Search Live 語音即時對話搜尋", "category": "學習研究", "tool": "Google Search", "description": "在 Google app 點搜尋列下的 Live 圖示，用語音即時對話搜尋，還能開相機讓它看你眼前的東西，重點與連結同步顯示。", "prompt": "（開啟 Search Live）我在［地點／情境］，需要［需求］。請給我步驟說明，並列出附近可行的選項與連結。", "source": "google2026", "favorite": false}, {"id": 19, "num": 19, "title": "請 Search 持續追蹤你關心的主題", "category": "學習研究", "tool": "AI Mode", "description": "告訴 AI Mode 你要找什麼（難搶的票、週末活動、降價），Search 會持續跨站檢查，有新資訊就在 Google app 通知你。", "prompt": "幫我持續留意：［想找的東西，例如某活動門票開賣／某產品降到某價格／本週末附近親子活動］。有符合的新資訊時通知我並附上連結。", "source": "google2026", "favorite": false}, {"id": 20, "num": 20, "title": "Gemini Canvas 做測驗、計算器與文件", "category": "學習研究", "tool": "Gemini Canvas", "description": "Canvas 是對話旁的互動工作區：把課程 PDF 變閃卡、試算表變定價計算器，或圈選文字即時修飾語氣。", "prompt": "（開啟 Canvas 並上傳講義）把這份講義做成一份互動測驗：［題數］題選擇題，涵蓋每個章節重點，每題附解析；答錯時提示我回看哪一節。", "source": "google2026", "favorite": false}, {"id": 21, "num": 21, "title": "Gemini Notebook 錄音隨身筆記", "category": "學習研究", "tool": "Gemini Notebook", "description": "Notebook 行動版新增錄音功能，錄下講座或隨想，與上傳的來源放在一起，之後可對話、引用與編輯。", "prompt": "（錄音或上傳筆記後問）根據這份錄音與我的筆記，整理出：核心結論、重要數據、我提出的問題，以及還沒解答的疑問。引用時註明出處段落。", "source": "google2026", "favorite": false}, {"id": 22, "num": 22, "title": "Notebook 一鍵產出簡報與影片總覽", "category": "學習研究", "tool": "Gemini Notebook", "description": "請 Gemini Notebook 把上傳來源轉成投影片或旁白影片總覽，產出前可先檢視編輯大綱與視覺風格。", "prompt": "（在 Notebook 選來源後）把這些來源做成一份簡報：先給我大綱確認，風格［正式／活潑］，每頁一個重點、附數據圖表建議，最後一頁列結論與下一步。", "source": "google2026", "favorite": false}, {"id": 23, "num": 23, "title": "互動 3D 模型理解複雜概念", "category": "學習研究", "tool": "Gemini", "description": "請 Gemini 把月相、分子結構等概念做成可旋轉操作的互動模型或模擬，在對話裡直接探索。", "prompt": "我想理解［概念，例如月相變化］。請做一個可以旋轉、拖曳時間軸的互動模型，並在旁邊用簡單文字說明每個階段發生什麼事。", "source": "google2026", "favorite": false}, {"id": 24, "num": 24, "title": "Search 出題自我測驗", "category": "學習研究", "tool": "Google Search", "description": "Search 能依主題建立附解析的互動測驗，包含 SAT 等標準化考試的練習題。", "prompt": "幫我出一份［科目／考試名稱］的練習測驗：［題數］題，難度［程度］，每題作答後給解析與常見錯誤提醒，最後統計我的弱點章節。", "source": "google2026", "favorite": false}, {"id": 25, "num": 25, "title": "Circle to Search 一次圈選多個物件", "category": "學習研究", "tool": "Circle to Search", "description": "在 Android 螢幕上一次圈選多個物件，用一個問題同時詢問它們的關係。", "prompt": "（圈選多個物件後問）這些分別是什麼？它們之間有什麼關係或差異？請用對照表整理給我。", "source": "google2026", "favorite": false}, {"id": 26, "num": 26, "title": "Translate 個人化語言練習", "category": "學習研究", "tool": "Google Translate", "description": "Translate 可依你的程度與目標建立聽力與口說練習，旅行前也能練發音（部分地區與語言）。", "prompt": "我是［語言］的［程度］學習者，目標是［旅行／工作／考試］。幫我設計今天 15 分鐘的練習：先聽力理解，再口說跟讀，最後 5 個實用句型造句。", "source": "google2026", "favorite": false}, {"id": 27, "num": 27, "title": "Antigravity 跑程式與多代理工作流", "category": "開發創作", "tool": "Google Antigravity", "description": "用 Antigravity 桌面版與 CLI 開發；Remote Agents 在雲端 VM 獨立作業，/swarm 可平行協調多個代理避免編輯衝突。", "prompt": "（在 Antigravity 下任務）目標：［功能描述］。先提出實作計畫與影響範圍，我確認後再動手；完成後跑測試並回報結果與修改的檔案清單。", "source": "google2026", "favorite": false}, {"id": 28, "num": 28, "title": "手繪草圖變可運作 App", "category": "開發創作", "tool": "Gemini Canvas", "description": "在紙上畫出習慣追蹤、預算工具或遊戲板的草圖，拍照上傳 Gemini 用 Canvas 生成互動網頁 App 預覽。", "prompt": "（上傳草圖照片，選 Canvas）你能把這張草圖做成一個可互動的網頁 App 嗎？保留我畫的版面配置，顏色用［偏好色系］，按鈕都要能實際操作。", "source": "google2026", "favorite": false}, {"id": 29, "num": 29, "title": "AI Studio 從提示詞到上線 App", "category": "開發創作", "tool": "Google AI Studio", "description": "在 AI Studio 用最新 Gemini 模型建置網頁或原生 Android App，內建 Firebase 資料庫與驗證、模擬器預覽。", "prompt": "幫我做一個［App 用途］的應用：主要功能［功能清單］，需要登入與資料儲存，介面用繁體中文。先給我畫面規劃，確認後再產生程式碼。", "source": "google2026", "favorite": false}, {"id": 30, "num": 30, "title": "Project Genie 生成可探索世界", "category": "開發創作", "tool": "Project Genie", "description": "用簡短感官描述或一張照片提示 Project Genie，預覽並微調生成的世界與角色，再以第一或第三人稱探索。", "prompt": "生成一個可探索的世界：［場景描述，例如長滿珊瑚的水下世界］，光線［氛圍］，角色是［角色描述］。先給我預覽，我調整後再進入探索。", "source": "google2026", "favorite": false}, {"id": 31, "num": 31, "title": "Gemini Docs MCP 讓程式代理不過時", "category": "開發創作", "tool": "Gemini API", "description": "Docs MCP server 把程式代理連上即時 Gemini API 文件，Agent Skills 補上最佳實務；官方評估正確率達 96.3%。", "prompt": "（設定好 Docs MCP 與 Agent Skills 後）用最新 Gemini API 幫我實作［功能］：先查官方文件確認目前的 SDK 用法與模型名稱，不要用你記憶中的舊寫法。", "source": "google2026", "favorite": false}, {"id": 32, "num": 32, "title": "Gemini API 檔案切片只讀需要的部分", "category": "開發創作", "tool": "Gemini API", "description": "把 PDF、Office 文件、音訊、影片傳給 Gemini API 時，可指定只要特定頁面、工作表、片段或圖層，省 token 又聚焦。", "prompt": "（呼叫 API 時指定切片）只讀這份文件的第［頁碼範圍］頁與［工作表名稱］，回答：［問題］。引用時標明頁碼，不要推測文件外的內容。", "source": "google2026", "favorite": false}, {"id": 33, "num": 33, "title": "Gemma 4 離線跑在自己的硬體", "category": "開發創作", "tool": "Gemma 4", "description": "Apache 2.0 授權的 Gemma 4 可離線運作：小模型跑手機與樹莓派，12B 跑 16GB 記憶體筆電，量化版 26B/31B 跑消費級 GPU。", "prompt": "（本機 Gemma 4）你是我離線的程式助手。幫我檢查這段程式碼的錯誤並說明原因，給修正版；回答用繁體中文，不要假設能連網查資料。", "source": "google2026", "favorite": false}, {"id": 34, "num": 34, "title": "Personal Intelligence 連接個人資料", "category": "Gemini 助理", "tool": "Gemini / Search", "description": "選擇連接 Wallet、Drive、Photos 後，Gemini 與 AI Mode 能給個人化回覆，例如財務建議或彙整報稅文件。", "prompt": "根據我連接的 Drive 與 Wallet 資料，幫我彙整［報稅／財務檢視］需要的東西：列出已找到的文件、還缺什麼，並標明每份資料的來源檔案。", "source": "google2026", "favorite": false}, {"id": 35, "num": 35, "title": "Chrome 側欄摘要與跨分頁比較", "category": "工作效率", "tool": "Chrome", "description": "點 Chrome 工具列的 Ask Gemini 開側欄，不切換視窗就能拆解長頁面、比較產品、釐清術語或標出費用與期限。", "prompt": "（在 Chrome 側欄問）摘要這個頁面的重點步驟，並特別標出所有費用、期限與退貨／取消條件；有不清楚的術語請一併解釋。", "source": "google2026", "favorite": false}, {"id": 36, "num": 36, "title": "Gmail 找出忘記的訂閱扣款", "category": "工作效率", "tool": "Gmail", "description": "在 Gmail 側欄請 Gemini 找出自動扣款的服務，避免為沒在用的訂閱持續付費。", "prompt": "找出我 Gmail 裡過去 6 個月所有定期訂閱的收據。列出服務名稱、每月費用與下次續訂日期，並標出可能重複或很少使用的項目。", "source": "google2026", "favorite": false}, {"id": 37, "num": 37, "title": "Lens 逛二手店即時查物", "category": "購物生活", "tool": "Google Lens", "description": "逛二手店時用 Lens 拍下物品，問年代、設計師、常見價格或穿搭靈感，當場做決定。", "prompt": "（用 Lens 拍下物品後問）這件［物品］大概是什麼年代／品牌？二手市場常見價格多少？有什麼搭配或使用建議？請附上參考來源。", "source": "google2026", "favorite": false}, {"id": 38, "num": 38, "title": "嚴格預算內的個人化送禮靈感", "category": "購物生活", "tool": "Gemini", "description": "給 Gemini 對象描述、兩三個嗜好與明確預算上限，它會避開制式清單，給具體的禮物點子。", "prompt": "給我 5 個預算［金額］元以內、適合［對象描述與嗜好］的創意禮物點子，再給 5 個適合［另一位對象］的。每個點子說明為什麼適合他／她，以及在哪裡買得到。", "source": "google2026", "favorite": false}, {"id": 39, "num": 39, "title": "Universal Cart 跨店追蹤心願清單", "category": "購物生活", "tool": "Google 購物", "description": "把不同零售商看中的商品存進 Universal Cart，接收降價與補貨通知、看商家優惠碼，結帳前還能挑回饋最好的卡。", "prompt": "（把商品存入 Universal Cart 後）幫我留意這些商品的降價與補貨，並在結帳前比較我 Wallet 裡哪張卡的回饋最划算。", "source": "google2026", "favorite": false}, {"id": 40, "num": 40, "title": "Price Insights 比價與追蹤優惠", "category": "購物生活", "tool": "Google 購物", "description": "點開 Google 上的產品看 Price Insights，比較各零售商價格、判斷目前是低價還是高價，並可追蹤降價通知。", "prompt": "（在產品頁查看 Price Insights 後）這個價格跟過去相比算便宜嗎？幫我追蹤，降到［目標價格］以下時通知我。", "source": "google2026", "favorite": false}, {"id": 41, "num": 41, "title": "Gemini for Home 連續對話", "category": "Gemini 助理", "tool": "Google Home", "description": "開啟 Continued Conversation 後，Gemini for Home 記得對話脈絡，不必重複喊「Hey Google」，還能過濾背景雜音。", "prompt": "（對 Gemini for Home 說）今天有什麼新聞？……第二則多告訴我一點。……幫我把相關的提醒加到明天的待辦。", "source": "google2026", "favorite": false}, {"id": 42, "num": 42, "title": "一張照片刷新房間佈置", "category": "購物生活", "tool": "AI Mode", "description": "在 AI Mode 上傳房間照片，請它依你的空間與風格建議家具、油漆顏色或配置調整。", "prompt": "（上傳房間照片）根據我的［客廳／臥室］，你會推薦什麼樣的［沙發／家具］？那面牆寬［尺寸］公分，風格希望［風格］，預算［金額］元以內。", "source": "google2026", "favorite": false}, {"id": 43, "num": 43, "title": "Gemini 造型師預覽完整穿搭", "category": "購物生活", "tool": "Gemini", "description": "上傳自己的照片加上想買的衣物截圖，Gemini 幫你視覺化整套穿搭，還能換顏色等細節。", "prompt": "（上傳自己的照片與衣物截圖）把這些單品穿在我身上預覽整套效果；再試一版把［上衣］換成［顏色］，比較哪版更適合［場合］。", "source": "google2026", "favorite": false}, {"id": 44, "num": 44, "title": "Google Photos 數位衣櫥虛擬試穿", "category": "購物生活", "tool": "Google Photos", "description": "Photos 自動把過去照片裡的衣服編成衣櫥收藏，可依類別篩選、混搭成情緒板，點「Try it on」虛擬試穿。", "prompt": "（在 Photos 衣櫥中挑選後）用我衣櫥裡現有的單品，幫我搭 3 套適合［場合與天氣］的穿搭，並虛擬試穿給我看。", "source": "google2026", "favorite": false}, {"id": 45, "num": 45, "title": "即時食材替換與剩菜變晚餐", "category": "購物生活", "tool": "Gemini", "description": "做菜到一半手忙腳亂時問 Gemini 食材替代方案，或把冰箱剩菜變成快速晚餐。", "prompt": "我冰箱有剩下的［食材一］、［食材二］和［食材三］。給我 3 道 30 分鐘內能完成、大家都會喜歡的料理，並列出還需要補買什麼。", "source": "google2026", "favorite": false}, {"id": 46, "num": 46, "title": "Health Coach 個人化健康指導", "category": "購物生活", "tool": "Google Health", "description": "Health Coach 依你的目標、日常、器材與傷病調整建議，Premium 版可主動洞察並建立彈性週訓練計畫。", "prompt": "（對 Health Coach 說）我的目標是［目標］，每週能運動［天數］天、每次［分鐘］分鐘，器材有［器材］，要注意［傷病或限制］。幫我排這週的訓練計畫，行程有變時再調整。", "source": "google2026", "favorite": false}, {"id": 47, "num": 47, "title": "Ask YouTube / Ask Music 依心情選片", "category": "影像娛樂", "tool": "YouTube", "description": "用心情自訂 YouTube 首頁動態、Ask YouTube 即時推薦、Ask Music 找新歌，還能產出每週 Podcast 摘要。", "prompt": "（用 Ask YouTube／Ask Music）我現在心情［心情］，想看／聽［類型］，時間大約［分鐘］分鐘。推薦幾個適合的，並簡單說明為什麼。", "source": "google2026", "favorite": false}, {"id": 48, "num": 48, "title": "腦力傾倒變客製旅遊行程", "category": "旅遊地圖", "tool": "AI Mode Canvas", "description": "在 AI Mode 開 Canvas，描述理想旅行（同行者、預算、步調、寵物友善），取得含航班飯店與每日停留點的草案再微調。", "prompt": "（在 AI Mode 開 Canvas）幫我規劃一趟［天數］天的［目的地］旅行：［同行者］同行，總預算［金額］，步調［悠閒／充實］，偏好［興趣］。給我含交通、住宿與每日行程的草案，我再逐項調整。", "source": "google2026", "favorite": false}, {"id": 49, "num": 49, "title": "智慧眼鏡耳邊翻譯與導航", "category": "旅遊地圖", "tool": "Intelligent Eyewear", "description": "長按眼鏡觸控板說「start live translation」，耳邊聽 70 多種語言即時翻譯；也能語音設定目的地取得步行導航。", "prompt": "（對智慧眼鏡說）開始即時翻譯成［語言］。……帶我走到［目的地］，用步行導航，避開樓梯。", "source": "google2026", "favorite": false}, {"id": 50, "num": 50, "title": "Flight Deals 用描述找便宜機票", "category": "旅遊地圖", "tool": "Google Flights", "description": "日期或目的地彈性時，在 Google Flights 的 Flight Deals 用一句話描述理想假期，即時搜尋數百家航空與訂票網站。", "prompt": "（在 Flight Deals 描述）今年［季節］想去一個有美食的城市玩一週，只要直飛，預算［金額］以內，出發地［城市］。", "source": "google2026", "favorite": false}, {"id": 51, "num": 51, "title": "Ask Maps 用對話問真實世界問題", "category": "旅遊地圖", "tool": "Google Maps", "description": "Ask Maps 以 Gemini 模型與 3 億個地點的新鮮資訊，回答複雜的在地問題並附「出發前須知」。", "prompt": "（在 Google Maps 問）這附近有今晚能打、有燈光的公共［網球場／設施］嗎？請附營業時間、評價與出發前要注意的事。", "source": "google2026", "favorite": false}, {"id": 52, "num": 52, "title": "秒搜 Maps 已儲存清單", "category": "旅遊地圖", "tool": "Google Maps", "description": "不必滑過數百個儲存圖釘，用 Ask Maps 直接搜尋你的清單，還能查即時空位。", "prompt": "（在 Google Maps 問）我儲存清單裡的［餐廳／地點］，哪些在接下來 30 分鐘內能容納［人數］個人？", "source": "google2026", "favorite": false}, {"id": 53, "num": 53, "title": "導航中免手問 Gemini", "category": "旅遊地圖", "tool": "Google Maps", "description": "開車、步行或騎車導航時，直接問 Gemini 找沿途停靠點、附近資訊或分享預計抵達時間。", "prompt": "（導航中說）幫我找沿途 10 分鐘內能到的［加油站／咖啡店／休息站］，不要繞太遠；順便把我的預計抵達時間分享給［聯絡人］。", "source": "google2026", "favorite": false}, {"id": 54, "num": 54, "title": "比較旅遊風格並守住預算", "category": "旅遊地圖", "tool": "Gemini", "description": "給 Gemini 每日或總預算上限，請它並排比較不同風格的行程，快速權衡取捨。", "prompt": "幫我做一份［天數］天［目的地］行程，每天預算約［金額］元；另外給我［舒適版］與［省錢背包版］兩種變化，並排比較住宿、交通與活動的差異。", "source": "google2026", "favorite": false}, {"id": 55, "num": 55, "title": "AI Mode 追蹤機票價格", "category": "旅遊地圖", "tool": "AI Mode", "description": "描述想飛的地點與時間，請 AI Mode 監控票價，有變化就寄信通知你。", "prompt": "幫我追蹤這些機票價格：［出發地］到［目的地］，［日期範圍］，［艙等］。價格明顯下降時寄信通知我。", "source": "google2026", "favorite": false}, {"id": 56, "num": 56, "title": "Photos Video Remix 秒換影片風格", "category": "影像娛樂", "tool": "Google Photos", "description": "在 Photos 的 Create 分頁用 Video Remix 為日常片段套上電影感打光、換背景，或水彩、素描、油畫效果。", "prompt": "（在 Photos 選片段後）把這支影片改成［電影感夜景／水彩風／油畫風］，保留人物動作與構圖，輸出前先讓我預覽。", "source": "google2026", "favorite": false}, {"id": 57, "num": 57, "title": "Photos 把片段剪成節奏影片", "category": "影像娛樂", "tool": "Google Photos", "description": "在 Create 分頁點「video maker」描述想要的精華片段，挑照片影片、套模板，用智慧節拍對齊配樂。", "prompt": "（在 Photos 描述）幫我做一支［主題］的精華影片：用這些照片和片段，配［音樂風格］，剪接點對齊節拍，長度約［秒數］秒。", "source": "google2026", "favorite": false}, {"id": 58, "num": 58, "title": "用說的修照片", "category": "影像娛樂", "tool": "Google Photos", "description": "Ask Photos 能快速修圖，也能處理多步驟編輯，只要描述你想要的修改。", "prompt": "（在 Photos 對照片說）幫我把這張照片修得更好：去除反光、讓眼睛睜開、背景路人移除，膚色保持自然，不要改變臉型。", "source": "google2026", "favorite": false}, {"id": 59, "num": 59, "title": "Google Photos 年度回顧", "category": "影像娛樂", "tool": "Google Photos", "description": "Photos 頂部的 2026 Recap 以個人化故事、趣味主題與圖說回顧你的一年，可換照片、隱藏片段、挑配樂再分享。", "prompt": "（開啟年度回顧後）幫我調整這份回顧：換掉［不想要的片段］，主題偏向［旅行／家人／工作］，配樂用［風格］，圖說簡短溫暖。", "source": "google2026", "favorite": false}, {"id": 60, "num": 60, "title": "Nano Banana 生成貼近生活的圖", "category": "影像娛樂", "tool": "Gemini", "description": "連接 Personal Intelligence 與 Google 應用後，一句短提示詞就能依你的偏好與相簿生成個人化圖片。", "prompt": "幫我畫一張圖：［主題，例如我的荒島生存必備品］，依你對我偏好的了解挑選內容，風格［插畫／寫實］，不要出現文字。", "source": "google2026", "favorite": false}, {"id": 61, "num": 61, "title": "Nano Banana 3 只改圖片的一部分", "category": "影像娛樂", "tool": "Gemini", "description": "圈選圖片中的單一部位（如外套、招牌、產品）只改那裡，其餘保持不變；也能用色碼換色或做透明背景貼圖。", "prompt": "（上傳圖片）只把［指定部位］改成［新樣子／色碼 #RRGGBB］，其他部分完全保持不變，光影與角度要自然銜接。", "source": "google2026", "favorite": false}, {"id": 62, "num": 62, "title": "Ask Family Link 用說的管家長控制", "category": "安全家庭", "tool": "Family Link", "description": "在 Family Link app 裡用對話查看孩子的數位習慣、取得建議，並直接更新裝置設定。", "prompt": "（對 Ask Family Link 說）晚餐時間鎖定［孩子名字］的手機；把就寢時間改成晚上［時間］；今天多給 30 分鐘螢幕時間。", "source": "google2026", "favorite": false}, {"id": 63, "num": 63, "title": "SynthID Detector 辨識 AI 生成媒體", "category": "安全家庭", "tool": "SynthID", "description": "上傳圖片、影片或音訊到 SynthID Detector，檢查是否帶有 Google 或合作夥伴 AI 工具的 SynthID 浮水印。", "prompt": "（上傳可疑媒體到 SynthID Detector 後）這份檔案是否帶有 AI 生成浮水印？如果是，可能由哪類工具產生？我該如何向他人說明查核結果？", "source": "google2026", "favorite": false}, {"id": 64, "num": 64, "title": "自訂廣告並查廣告主", "category": "安全家庭", "tool": "My Ad Center", "description": "點 Search、YouTube 或 Discover 任一廣告的三點選單，查廣告主驗證資訊與「廣告如何製作」，並在 My Ad Center 設定偏好。", "prompt": "（開啟 My Ad Center）幫我檢視目前的廣告個人化設定：哪些主題我常看到？我希望減少［主題］、多看［主題］，並確認敏感類別已關閉。", "source": "google2026", "favorite": false}, {"id": 65, "num": 65, "title": "稽核第三方存取、改用通行密鑰", "category": "安全家庭", "tool": "Google 帳戶", "description": "跑兩分鐘的 Google 安全檢查：看登入裝置、移除不用的第三方應用，並設定通行密鑰取代密碼。", "prompt": "（開啟 Google 安全檢查後逐項確認）列出所有登入中的裝置與第三方存取權限，標出我不認識或很久沒用的，協助我移除並設定通行密鑰。", "source": "google2026", "favorite": false}, {"id": 66, "num": 66, "title": "辨識現代廣告詐騙並檢舉", "category": "安全家庭", "tool": "Google 安全", "description": "Gemini 協助 Google 封鎖了超過 99% 違規廣告；你也能學會辨識詐騙：好得不像真的優惠要警惕、仔細核對網址。", "prompt": "（把可疑廣告截圖給 Gemini）幫我判斷這則廣告是否可能是詐騙：檢查優惠合理性、品牌與網址是否一致、要求付款的方式是否異常，並告訴我檢舉步驟。", "source": "google2026", "favorite": false}, {"id": 67, "num": 67, "title": "Pixel 11 對話式篩選陌生來電", "category": "安全家庭", "tool": "Pixel", "description": "陌生號碼來電時點篩選，Gemini 會自然地詢問對方來意並即時顯示逐字稿，你可隨時接聽或掛斷。", "prompt": "（來電篩選時讓 Gemini 詢問）請問您是哪位、來電原因是什麼？如果是推銷或不需要的來電，請禮貌結束並幫我封鎖此號碼。", "source": "google2026", "favorite": false}, {"id": 68, "num": 68, "title": "Circle to Search / Lens 查詐騙簡訊", "category": "安全家庭", "tool": "Circle to Search", "description": "收到可疑簡訊先別點連結：截圖後用 Circle to Search 圈選訊息，AI Overview 會給指引與下一步建議。", "prompt": "（圈選可疑簡訊後問）這則簡訊是詐騙嗎？請分析寄件者、連結與話術的疑點，告訴我正確的查證方式與下一步。", "source": "google2026", "favorite": false}, {"id": 69, "num": 69, "title": "Android 設定螢幕時間與就寢模式", "category": "安全家庭", "tool": "Android", "description": "更新到 Android 17 的裝置在設定內建家長控制，以 PIN 保護，可設定每日螢幕時間與夜間停用時段。", "prompt": "（在 Android 設定開啟家長控制）幫我規劃設定：每日螢幕時間［時數］、就寢停用［時間範圍］、允許的應用清單，並用 PIN 保護這些設定。", "source": "google2026", "favorite": false}, {"id": 70, "num": 70, "title": "設定帳戶救援聯絡人", "category": "安全家庭", "tool": "Google 帳戶", "description": "Recovery Contacts 讓信任的親友在你遺失手機或被鎖在帳戶外時協助確認身分，最多 10 位，且他們不會取得你的帳戶存取權。", "prompt": "（開啟救援聯絡人設定）協助我挑選並設定［人數］位救援聯絡人，確認他們的聯絡方式正確，並說明他們在救援時需要做什麼、不會看到什麼。", "source": "google2026", "favorite": false}, {"id": 71, "num": null, "title": "原則 1：先確認需求", "category": "提示詞原則", "tool": "通用", "description": "下指令前先讓 AI 把需求問清楚，避免它自己腦補。", "prompt": "在回答之前，請先問我澄清問題，直到你有 95% 把握理解我的需求，不要猜測或作假設。", "source": "principles", "favorite": false}, {"id": 72, "num": null, "title": "原則 2：反問最關鍵問題", "category": "提示詞原則", "tool": "通用", "description": "只問一個最關鍵的問題，快速對焦。", "prompt": "請只問我那一個最能讓你的回答真正有用的問題。", "source": "principles", "favorite": false}, {"id": 73, "num": null, "title": "原則 3：反向提問法", "category": "提示詞原則", "tool": "通用", "description": "讓 AI 幫你發現真正該問的問題。", "prompt": "根據我真正想達到的目標，你認為我應該問甚麼問題，而不是現在這個問題？", "source": "principles", "favorite": false}, {"id": 74, "num": null, "title": "原則 4：專家角色複述", "category": "提示詞原則", "tool": "通用", "description": "用專家視角補齊你沒想到的背景與限制。", "prompt": "請以資深［角色］的角度，複述我的請求，並補上該角色通常會考慮的背景、限制與預期輸出格式。", "source": "principles", "favorite": false}, {"id": 75, "num": null, "title": "原則 5：請 AI 站在你的立場", "category": "提示詞原則", "tool": "通用", "description": "讓 AI 先換位思考，再給最佳做法。", "prompt": "我有一個［任務］。如果你是我，你會怎樣做？請先列出你會問的問題，再給出最佳做法。", "source": "principles", "favorite": false}, {"id": 76, "num": null, "title": "原則 6：找出 Prompt 缺漏", "category": "提示詞原則", "tool": "通用", "description": "檢查提示詞缺了哪些關鍵資訊。", "prompt": "這個 Prompt 缺少了哪些資訊，會妨礙你產生更好的回應？", "source": "principles", "favorite": false}, {"id": 77, "num": null, "title": "原則 7：檢查假設", "category": "提示詞原則", "tool": "通用", "description": "把隱含假設攤開並改寫掉。", "prompt": "請檢視這個 Prompt，列出回答它所需的所有假設，然後改寫 Prompt 以消除這些假設。", "source": "principles", "favorite": false}, {"id": 78, "num": null, "title": "原則 8：找出模糊詞", "category": "提示詞原則", "tool": "通用", "description": "把模糊形容詞換成可衡量的標準。", "prompt": "找出這個 Prompt 中模糊或主觀的詞，例如「好」、「專業」、「詳細」、「更好」，並改成具體、可衡量的標準。", "source": "principles", "favorite": false}, {"id": 79, "num": null, "title": "台灣節慶賀卡圖（正體繁中防崩字）", "category": "台灣在地生活", "tool": "Gemini", "description": "農曆新年、端午、中秋、母親節等節慶賀卡圖，可融入自己的照片，內建繁中文字正確性規範。", "prompt": "請幫我生成一張［節慶：農曆新年／端午節／中秋節／母親節／生日］賀卡圖，送給［對象：長輩／親友／客戶／鄰居］，祝福語是「［祝福語］」。畫面風格［溫馨水彩／簡約留白／喜氣紅金］，主視覺融入台灣節慶元素（例如燈籠、月餅、粽葉、康乃馨，依節慶挑選）。重要規範：圖中所有文字必須是正確的正體繁體中文，筆畫完整、不缺字、不出現簡體字或亂碼；文字只放祝福語一句，不要加其他小字。如果我有上傳照片，請把照片人物自然融入畫面，不要改變臉部特徵。", "source": "original-tw", "favorite": false}, {"id": 80, "num": null, "title": "拍照整理藥袋與吃藥提醒卡", "category": "台灣在地生活", "tool": "Gemini", "description": "拍藥袋照片整理成早中晚服藥表與大字提醒卡，模糊處不猜劑量，適合照顧長輩。", "prompt": "（上傳藥袋照片後）請依照片內容整理成服藥提醒表：藥品名稱、每次劑量、服用時間（早／中／晚／睡前）、飯前或飯後、總天數與預估剩餘顆數。安全規範：照片看不清楚的欄位一律標示「看不清楚，請核對藥袋」，絕對不要猜測劑量或藥名；不要給醫療建議。最後再產出一份大字版、適合傳 LINE 給［對象：爸媽／阿公阿嬤／自己］的每日提醒文字，並建議手機鬧鐘設定時間。", "source": "original-tw", "favorite": false}, {"id": 81, "num": null, "title": "LINE 訊息潤稿（不失禮版）", "category": "台灣在地生活", "tool": "通用", "description": "把想傳的 LINE 訊息改得禮貌清楚又不生硬，保留台灣日常口語，附三種語氣版本。", "prompt": "我想傳一則 LINE 訊息給［對象：主管／同事／客戶／鄰居／親友］，目的是［目的：請假／催進度／婉拒邀約／道謝／道歉］。我的原稿是：「［貼上原稿］」。請給我三個版本：1）禮貌正式版 2）親切自然版 3）簡短俐落版。每版不超過［字數：50／80／120］字，保留關鍵資訊（時間、地點、數字），用台灣日常用語，不要官腔、不要過度客套到看不懂重點。最後提醒我哪一版最適合這個對象與情境。", "source": "original-tw", "favorite": false}, {"id": 82, "num": null, "title": "蝦皮商品文案與規格整理", "category": "台灣在地生活", "tool": "通用", "description": "把商品資訊寫成蝦皮賣場文案：標題關鍵字、賣點條列、規格表與常見問答。", "prompt": "我是蝦皮賣家，商品是［商品名稱］，主要規格：［貼上規格］，售價［金額］元，目標買家是［目標買家：小資族／媽媽族群／學生／上班族］。請幫我寫：1）含搜尋關鍵字的商品標題（不超過 60 字）2）開頭三行抓眼球的賣點 3）規格整理表 4）出貨與退換貨說明（依台灣消保法七天鑑賞期寫法）5）買家最常問的 5 個問題與回答。語氣實在不誇大，不要使用「最強」「第一」等絕對化用語，避免違反廣告法規。", "source": "original-tw", "favorite": false}, {"id": 83, "num": null, "title": "社區社團貼文（小編小提醒版）", "category": "台灣在地生活", "tool": "通用", "description": "把在地消息寫成社團貼文：標題、重點整理，加上小編對里民影響的輕鬆評論。", "prompt": "請把以下消息寫成社區 Facebook 社團貼文，讀者是［地區］的里民。消息內容：［貼上消息］。格式：1）一行標題（可加一個 emoji）2）重點整理：時間、地點、影響範圍、里民要做什麼 3）「小編小提醒」一段：用親切口吻講這件事對里民生活的實際影響或小建議，不官腔、不煽動。消息裡沒有的資訊不要編造，缺的就標示「待確認」。全文［字數：150／250／350］字以內，適合手機閱讀、適當分段。", "source": "original-tw", "favorite": false}, {"id": 84, "num": null, "title": "不俗氣的早安問候圖", "category": "台灣在地生活", "tool": "Gemini", "description": "給長輩的早安圖也能有質感：清爽風景、短祝福、大字好讀，不花俏不崩字。", "prompt": "請生成一張早安問候圖：畫面是［場景：山間晨霧／海邊日出／鄉間稻田／城市公園］，光線柔和清爽，構圖留白。圖上文字只有兩行：「早安」和「［祝福語，例如：天氣轉涼，記得加件外套］」。規範：正體繁體中文、筆畫正確、大字好讀、字體沉穩，不要漸層彩虹字、不要閃爍特效感、不要堆滿花邊裝飾。整體像一張質感明信片，適合傳給長輩與親友。", "source": "original-tw", "favorite": false}, {"id": 85, "num": null, "title": "店家公休與節慶行銷海報文案", "category": "台灣在地生活", "tool": "通用", "description": "小店公休公告、節慶優惠海報的文案與版面建議，資訊一目了然。", "prompt": "我是［店家類型：小吃店／咖啡店／美髮店／雜貨店］，要做一張［用途：公休公告／節慶優惠／新品上市］海報。關鍵資訊：［貼上日期、優惠內容等資訊］。請給我：1）主標題（10 字內、一眼看懂）2）副標與重點條列 3）版面配置建議（哪裡放大、哪裡留白）4）適合的配色建議。語氣親切在地，資訊層級清楚，讓路過的人三秒內看懂重點。", "source": "original-tw", "favorite": false}, {"id": 86, "num": null, "title": "Notebook 嚴格引用查核", "category": "Notebook 專用", "tool": "Google Notebook", "description": "只根據筆記本來源回答，每句附引用；來源沒寫的就明說，不腦補。", "prompt": "（在 Google Notebook 中使用）回答我的問題時請遵守：1）只能使用我上傳的來源內容，不要用你自己的知識補充 2）每個重要主張後面標註來源編號與段落位置 3）來源沒有寫的，直接回答「來源未提及」，並告訴我可能需要補哪一類資料 4）如果不同來源說法不一致，把兩種說法並列呈現，不要自行裁決。我的問題是：［問題］", "source": "original-tw", "favorite": false}, {"id": 87, "num": null, "title": "Notebook 一頁式互動網頁生成", "category": "Notebook 專用", "tool": "Google Notebook", "description": "把筆記本多份來源轉成可分享的單檔 HTML 一頁式專題網頁。", "prompt": "（在 Google Notebook 中使用）請根據我上傳的來源，產出一個單檔 HTML 一頁式互動網頁，主題是［網頁主題與對象：專案成果展示／產品介紹／主題研究懶人包］。要求：1）內容只能來自來源，數據與引用要標出處 2）版面包含標題區、重點摘要、圖表或對照表、常見問答 3）響應式設計，手機上好讀 4）視覺風格［簡約清新／現代商務／柔和護眼］5）產出完整可直接存成 .html 開啟的程式碼，不要省略或截斷。", "source": "original-tw", "favorite": false}, {"id": 88, "num": null, "title": "課堂／會議錄音整理三區塊", "category": "Notebook 專用", "tool": "Google Notebook", "description": "錄音轉成學習、分析、行動三大區塊，課堂、會議、研習都適用。", "prompt": "（上傳錄音或逐字稿後）這是［情境：課堂講座／工作會議／研習課程］的錄音，請整理成三大區塊：1）📚 學習／重點：核心概念與重要數據，依出現順序條列 2）🔍 分析：講者的論點脈絡、舉的例子、值得追問的地方 3）🎯 行動／目標：待辦事項、負責人、期限（沒提到的標示「未提及」）。聽不清楚的段落標示時間點，不要猜測內容。最後用三句話總結整場。", "source": "original-tw", "favorite": false}, {"id": 89, "num": null, "title": "知識漫畫分鏡腳本", "category": "Notebook 專用", "tool": "Google Notebook", "description": "把來源知識改成漫畫分鏡腳本：格數、畫面、對白一次到位，再拿去生圖。", "prompt": "（在 Google Notebook 中使用）請把來源中關於［主題］的內容改編成［格數：4／6／8］格知識漫畫分鏡腳本。每格包含：1）畫面描述（場景、人物動作、表情）2）對白或旁白（正體繁體中文、口語自然、每格不超過 30 字）3）要傳達的知識點。畫風建議［溫馨日常／熱血少年／簡約扁平插畫］，角色設定前後一致。知識內容必須來自來源，不要加入來源沒有的資訊。", "source": "original-tw", "favorite": false}, {"id": 90, "num": null, "title": "心智圖大綱（Markmap／Mermaid）", "category": "Notebook 專用", "tool": "Google Notebook", "description": "把來源整理成可匯出編輯的心智圖大綱，支援 Markmap 與 Mermaid 語法。", "prompt": "（在 Google Notebook 中使用）請把來源整理成心智圖大綱，主題是［主題］。輸出兩種格式：1）Markdown 階層清單（可用 Markmap 匯入），最多四層，每個節點不超過 15 字 2）Mermaid mindmap 語法版本。節點內容只能來自來源；重要的數據或結論在節點後加註來源編號。最後列出三個來源中資訊不足、值得補資料的分支。", "source": "original-tw", "favorite": false}, {"id": 91, "num": null, "title": "來源矛盾與缺口盤點", "category": "Notebook 專用", "tool": "Google Notebook", "description": "盤點多份來源彼此矛盾、過時或缺漏之處，寫報告前先避開地雷。", "prompt": "（在 Google Notebook 中使用）請盤點我上傳的所有來源，輸出：1）互相矛盾的說法（並列出處與差異）2）可能過時的資訊（註明來源日期）3）關鍵缺口：主題［主題］還缺哪些重要面向的資料 4）每份來源的可信度備註（作者、日期、性質）。不要用來源以外的知識下結論；判斷不確定的地方請明說。", "source": "original-tw", "favorite": false}, {"id": 92, "num": null, "title": "去 AI 味改寫（禁用詞清單）", "category": "去 AI 味寫作", "tool": "通用", "description": "刪掉制式開場、空泛形容與過度排比，改成像真人寫的文字。", "prompt": "請改寫以下文字，去除 AI 味。禁用詞與句式：「在當今快速變化的時代」「值得注意的是」「不僅……更……」「總而言之」「賦能」「打造」「全方位」「無縫」「讓我們一起」。要求：1）保留所有事實與數字 2）長短句交錯，適度口語 3）具體例子取代空泛形容 4）段落不要每段一樣長 5）語氣［親切自然／專業俐落／幽默輕鬆］。原文：［貼上原文］。改完後用一句話說明你改了什麼。", "source": "original-tw", "favorite": false}, {"id": 93, "num": null, "title": "台灣口語化潤稿", "category": "去 AI 味寫作", "tool": "通用", "description": "把書面腔、翻譯腔改成台灣人日常說話的語感，適合社群與口播稿。", "prompt": "請把以下文字改成台灣日常口語，像真人在［情境：社群貼文／短影音口播／朋友聊天］說話一樣。原則：用「很」「超」「真的」這類自然副詞取代書面形容；句子短一點；可以有適度的語助詞但不要過量；保留原意與關鍵資訊，不要加我沒說的內容。原文：［貼上原文］", "source": "original-tw", "favorite": false}, {"id": 94, "num": null, "title": "長文縮成三種長度", "category": "去 AI 味寫作", "tool": "通用", "description": "同一篇文章縮成一句話、100 字、300 字三版，方便不同平台使用。", "prompt": "請把以下文章縮寫成三個版本：1）一句話版（30 字內，講核心結論）2）100 字版（適合社群貼文）3）300 字版（適合電子報或部落格摘要）。每版保留關鍵數字與結論，刪掉修飾與重複論述，不要加入原文沒有的觀點。原文：［貼上原文］", "source": "original-tw", "favorite": false}, {"id": 95, "num": null, "title": "台灣稅務諮詢（附免責）", "category": "台灣專家角色", "tool": "通用", "description": "以台灣稅務顧問角度白話說明，提醒查證官方來源，不取代專業申報。", "prompt": "請以熟悉台灣稅制的稅務顧問角度，回答我的問題：［問題，例如：接案收入要怎麼申報］。我的情況：［貼上情況，例如收入來源與金額級距］。回答要求：1）先講結論，再分點說明依據（法條或國稅局規定名稱）2）標出申報期限與需要的單據 3）不確定或每年可能調整的數字，明說「請以財政部／國稅局最新公告為準」4）最後加免責聲明：本回答為一般資訊，不取代會計師或稅務機關的正式意見。", "source": "original-tw", "favorite": false}, {"id": 96, "num": null, "title": "勞基法情境諮詢（附免責）", "category": "台灣專家角色", "tool": "通用", "description": "加班、特休、資遣等情境依台灣勞基法白話拆解，附申訴管道提醒。", "prompt": "請以熟悉台灣勞動基準法的人資顧問角度，分析我的情境：［貼上情境，例如：公司要求假日加班只給補休］。回答要求：1）指出相關法條（如勞基法第幾條）與白話解釋 2）勞工與雇主各自的權利義務 3）實務上可以怎麼做（留證據、溝通順序）4）若需申訴，說明管道（地方政府勞工局、1955 勞工諮詢專線）。最後加免責聲明：本回答為一般資訊，個案請諮詢勞工局或律師。", "source": "original-tw", "favorite": false}, {"id": 97, "num": null, "title": "租屋契約檢視清單", "category": "台灣專家角色", "tool": "通用", "description": "簽約前逐條檢視租屋契約：押金、修繕、提前解約等台灣常見地雷。", "prompt": "請以熟悉台灣租屋實務的顧問角度，檢視這份租屋契約（或條款摘要）：［貼上契約內容］。請逐項檢查：押金月數、租金調整、修繕責任歸屬、提前解約違約金、水電費計算方式、遷入戶籍與報稅權利、寵物與轉租限制。每項標示「合理／要注意／明顯不利」並說明原因，引用住宅租賃定型化契約應記載及不得記載事項。最後給我簽約前要跟房東確認的 5 個問題。", "source": "original-tw", "favorite": false}, {"id": 98, "num": null, "title": "保險保單白話拆解", "category": "台灣專家角色", "tool": "通用", "description": "把保單條款翻成白話：保什麼、不保什麼、等待期與除外責任一次看懂。", "prompt": "請以中立的保險顧問角度（不推銷任何商品），用白話拆解這份保單：［貼上保單內容或條款］。輸出：1）這張保單實際保什麼、理賠條件 2）不保什麼（除外責任）3）等待期、保費調整與續保條件 4）我這個年齡與需求［年齡與需求］下，要特別注意的條款。看不懂或條款沒寫的就明說，不要猜測。最後提醒：投保前應詳閱保單條款，爭議可洽金融消費評議中心。", "source": "original-tw", "favorite": false}, {"id": 99, "num": null, "title": "費曼教練：講給我聽再糾錯", "category": "高效學習", "tool": "通用", "description": "用費曼學習法：你先講、AI 挑錯、再用比喻補齊，真正搞懂概念。", "prompt": "我要學［主題／概念］，我的程度是［程度：完全新手／有基礎／準備考試］。請當我的費曼教練：1）先用一個生活比喻在 100 字內講清核心概念 2）然後換我用自己的話解釋，你只挑錯與補漏，不要直接給標準答案 3）我講對後，出 3 題情境題測驗我能不能應用 4）最後整理一張「我常搞混的點」清單。一次只進行一步，等我回答再繼續。", "source": "original-tw", "favorite": false}, {"id": 100, "num": null, "title": "間隔複習計畫產生器", "category": "高效學習", "tool": "通用", "description": "依考試日期與可用時間排間隔複習表，含每日任務與自我測驗點。", "prompt": "我要準備［考試／目標］，考試日期是［日期］，每天可讀書［分鐘］分鐘，科目與範圍：［貼上範圍］，目前最弱的是［弱點科目］。請幫我排間隔複習計畫：1）依艾賓浩斯遺忘曲線安排複習間隔（1、3、7、14 天）2）每天的具體任務（讀什麼、做幾題）3）每週一次模擬測驗與檢討日 4）考前三天改成總複習模式。用表格呈現，任務量要符合我每天的時間，不要排到做不完。", "source": "original-tw", "favorite": false}, {"id": 101, "num": null, "title": "考題錯題分析與補強", "category": "高效學習", "tool": "通用", "description": "把錯題分類找弱點模式，產出補強練習與觀念整理。", "prompt": "這是我［科目］的錯題（題目、我的答案、正確答案）：［貼上錯題］。請分析：1）每題錯因分類（觀念不懂／粗心／題意誤讀／計算錯誤）2）找出重複出現的弱點模式 3）針對每個弱點，用 50 字講清正確觀念 4）出 5 題同類型練習題（先不要給答案，我做完再對）。不要只給解析，要讓我知道下次怎麼避免。", "source": "original-tw", "favorite": false}, {"id": 102, "num": null, "title": "讀書筆記變行動清單", "category": "高效學習", "tool": "通用", "description": "把讀書或課程筆記轉成可執行的行動清單與一週實踐計畫。", "prompt": "這是我的讀書／課程筆記：［貼上筆記］。請整理成：1）三個核心觀念（各一句話）2）可以立刻應用的行動清單（每項寫明做什麼、要多久、怎麼知道做到了）3）一週實踐計畫（每天一小步）4）一個值得我繼續追問的問題。不要複述筆記，要轉成行動。", "source": "original-tw", "favorite": false}, {"id": 103, "num": null, "title": "會議紀錄轉行動清單", "category": "商務簡報", "tool": "通用", "description": "逐字稿或筆記變成決議、待辦、負責人與期限，附追蹤郵件草稿。", "prompt": "這是會議紀錄／逐字稿：［貼上內容］。請整理成：1）會議決議（條列）2）行動清單表格：事項、負責人、期限、交付物（沒提到的標示「待確認」，不要編造）3）未決議題與下次要確認的點 4）一封可直接寄出的追蹤郵件草稿（主旨＋內文，禮貌簡潔）。", "source": "original-tw", "favorite": false}, {"id": 104, "num": null, "title": "簡報大綱與每頁講稿", "category": "商務簡報", "tool": "通用", "description": "給主題與聽眾，產出簡報大綱、每頁重點與口頭講稿，控制在時間內。", "prompt": "我要做一份簡報，主題是［主題］，聽眾是［聽眾：主管／客戶／學員］，時間［分鐘］分鐘，目的是［目的：爭取預算／提案成交／教學分享］。請給我：1）簡報大綱（每頁標題＋一句話重點）2）每頁的口頭講稿（口語、標示預估秒數）3）哪幾頁適合放圖表、放什麼圖 4）結尾的行動呼籲與預想 Q&A 三題。總頁數配合時間，不要塞太多字。", "source": "original-tw", "favorite": false}, {"id": 105, "num": null, "title": "客戶提案一頁紙", "category": "商務簡報", "tool": "通用", "description": "把提案濃縮成一頁紙：問題、方案、效益、價格與下一步。", "prompt": "請幫我把提案整理成一頁紙，客戶是［客戶類型］，他們的問題是［問題］，我的方案是［方案］，價格／方案選項是［價格資訊］。一頁紙結構：1）客戶現況與痛點（用數字講）2）方案內容（條列、講效益不講規格）3）預期成果與衡量方式 4）價格與選項對照 5）下一步行動與期限。語氣專業實在，不要誇大承諾，數字沒有依據的不要編。", "source": "original-tw", "favorite": false}, {"id": 106, "num": null, "title": "週報／月報整理（成果導向）", "category": "商務簡報", "tool": "通用", "description": "流水帳工作紀錄變成果導向週報：完成、進行中、風險與需要協助。", "prompt": "這是我這［週／月］的工作紀錄：［貼上紀錄］。請整理成給主管看的報告：1）本期完成（用成果與數字描述，不要只寫「處理了」）2）進行中事項與進度百分比 3）風險與卡點 4）下期計畫 5）需要主管協助或決策的事項。簡潔條列，重要事項放前面，紀錄裡沒有的數字不要編造。", "source": "original-tw", "favorite": false}, {"id": 107, "num": null, "title": "提示詞優化器（八原則檢核）", "category": "提示工程", "tool": "通用", "description": "用八項檢核原則檢查你的提示詞，產出檢核報告與改寫版。", "prompt": "請用以下八項原則檢核並改寫我的提示詞：1）先確認需求 2）反問最關鍵問題 3）反向提問法 4）專家角色複述 5）站在我的立場 6）找出缺漏 7）檢查假設 8）找出模糊詞。我的原始提示詞：「［貼上提示詞］」，用途是［用途］。輸出：1）檢核報告（每項一句結論）2）最關鍵的一個澄清問題 3）改寫後的提示詞（可直接複製使用，可替換處用全形方括號標示）。", "source": "original-tw", "favorite": false}, {"id": 108, "num": null, "title": "角色＋任務＋格式框架產生器", "category": "提示工程", "tool": "通用", "description": "給我一個目標，產出結構完整的提示詞框架：角色、任務、限制、格式、範例。", "prompt": "我想讓 AI 幫我完成［目標］。請幫我設計一則結構完整的提示詞，包含：1）角色設定（具體的專家身分與經驗）2）任務描述（動詞開頭、明確產出）3）背景與限制（對象、字數、禁忌）4）輸出格式（標題、條列或表格範本）5）品質標準（怎樣算好）。可替換的資訊用全形方括號標示，讓我之後重複使用。最後附一則填好範例值的版本。", "source": "original-tw", "favorite": false}, {"id": 109, "num": null, "title": "Few-shot 範例產生器", "category": "提示工程", "tool": "通用", "description": "為分類、改寫等任務產生示範範例，讓 AI 照格式穩定輸出。", "prompt": "我要讓 AI 做［任務：訊息分類／語氣改寫／資料擷取］，輸入長這樣：［貼上輸入範例］，我希望輸出格式是［輸出格式］。請幫我產生 5 組示範範例（輸入→輸出），涵蓋正常、邊界與容易出錯的情況，並組裝成一則完整的 few-shot 提示詞：先說明任務與規則，再放範例，最後留［待處理輸入］讓我替換。範例內容要貼近台灣日常情境。", "source": "original-tw", "favorite": false}, {"id": 110, "num": null, "title": "長任務拆解與檢查點設計", "category": "提示工程", "tool": "通用", "description": "把大任務拆成 AI 可逐步執行的步驟，每步設檢查點避免一路錯到底。", "prompt": "我有一個大任務：［任務描述］，最終產出是［產出形式］，限制是［限制：時間／工具／預算］。請幫我拆解成 AI 可以逐步執行的步驟：每步包含 1）這一步的輸入與產出 2）可直接貼給 AI 的提示詞 3）檢查點（我如何驗證這一步做對了）4）若結果不對，怎麼修正。步驟數控制在 5–8 步，先給我全貌地圖，我確認後再逐步執行。", "source": "original-tw", "favorite": false}]/*SEED_END*/;
+
+var PRINCIPLES = [
+  {key:"clarify", name:"先確認需求", quote:"在回答之前，請先問我澄清問題，直到你有 95% 把握理解我的需求，不要猜測或作假設。"},
+  {key:"key_question", name:"反問最關鍵問題", quote:"請只問我那一個最能讓你的回答真正有用的問題。"},
+  {key:"reframe", name:"反向提問法", quote:"根據我真正想達到的目標，你認為我應該問甚麼問題，而不是現在這個問題？"},
+  {key:"expert", name:"專家角色複述", quote:"請以資深［角色］的角度，複述我的請求，並補上該角色通常會考慮的背景、限制與預期輸出格式。"},
+  {key:"stand_in", name:"請 AI 站在你的立場", quote:"我有一個［任務］。如果你是我，你會怎樣做？請先列出你會問的問題，再給出最佳做法。"},
+  {key:"gaps", name:"找出 Prompt 缺漏", quote:"這個 Prompt 缺少了哪些資訊，會妨礙你產生更好的回應？"},
+  {key:"assumptions", name:"檢查假設", quote:"請檢視這個 Prompt，列出回答它所需的所有假設，然後改寫 Prompt 以消除這些假設。"},
+  {key:"vague", name:"找出模糊詞", quote:"找出這個 Prompt 中模糊或主觀的詞，例如「好」、「專業」、「詳細」、「更好」，並改成具體、可衡量的標準。"}
+];
+
+var STYLE_PRESETS = [
+  {name:"雜誌編輯莫蘭迪", instruction:"低飽和莫蘭迪色系（灰藍、霧粉、鼠尾草綠），編輯雜誌式排版：大標題、適度留白、圖文節奏分明，避免制式模板感", swatches:["#8fa3b0","#d8c3c0","#a8b5a0"]},
+  {name:"京都紙墨靜謐", instruction:"米紙底色配墨黑與茶褐，輔以一抹朱紅點綴；大量留白、呼吸感間距，字體沉穩內斂", swatches:["#f3ead8","#2b2620","#b3402a"]},
+  {name:"瑞士設計極簡", instruction:"嚴謹網格系統，黑白為主加一個強調色，無襯線字體、左對齊、清楚的大小層級", swatches:["#111111","#ffffff","#e2001a"]},
+  {name:"質感深夜劇院", instruction:"深色底（墨藍或炭黑）配暖金色光暈點綴，聚光燈式層次，沉穩高級、不刺眼", swatches:["#141a26","#c9a45c","#f2e7cf"]},
+  {name:"自然植物圖鑑", instruction:"植物綠與大地土色，手繪圖鑑質感，標本標籤式的註記與編號，親近自然", swatches:["#4a6741","#d9c9a3","#8a6d4b"]},
+  {name:"復古海報撞色", instruction:"高對比撞色（芥末黃、磚紅、深青），粗黑標題字，帶復古印刷的顆粒質感", swatches:["#e3a81c","#b3402a","#14555a"]},
+  {name:"淺莫蘭迪清爽風", instruction:"淺灰藍與奶油白打底，柔和低對比，圓角與輕陰影，清爽護眼", swatches:["#dfe9ec","#f7f3ea","#7fb3b0"]},
+  {name:"現代商務簡約", instruction:"白底深灰字，單一品牌藍強調，資訊層級清楚，適合簡報與報告", swatches:["#ffffff","#334155","#2563eb"]}
+];
+
+var PERSONALITY_PRESETS = [
+  {name:"親切鄰里小編", instruction:"像社區小編一樣親切自然，用台灣日常口語，適度帶一點生活感，不官腔"},
+  {name:"專業顧問", instruction:"以資深顧問口吻，先結論後理由，條列重點，數字與依據講清楚"},
+  {name:"幽默風趣", instruction:"輕鬆幽默、會開小玩笑，但不犧牲資訊正確性"},
+  {name:"簡潔直接", instruction:"只講重點，短句條列，不寒暄、不鋪陳"},
+  {name:"溫暖鼓勵", instruction:"溫暖支持的語氣，先肯定再給建議，像朋友陪跑"},
+  {name:"嚴謹學者", instruction:"嚴謹求證，區分事實與推測，不確定就明說，並附上思考脈絡"}
+];
+
+var CATEGORY_ORDER = ["工作效率","Gemini 助理","學習研究","開發創作","購物生活","旅遊地圖","影像娛樂","安全家庭","台灣在地生活","Notebook 專用","去 AI 味寫作","台灣專家角色","高效學習","商務簡報","提示工程","提示詞原則"];
+var GEMINI_URL = "https://gemini.google.com/";
+var LS = {prompts:"gh-prompts-v1", personality:"gh-personality", style:"gh-style-memory", theme:"gh-theme"};
+
+/* ================= 狀態 ================= */
+function loadJSON(key, fallback){
+  try{ var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+  catch(e){ return fallback; }
+}
+function saveJSON(key, value){ try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){} }
+
+var SEED_VERSION = 2;
+var prompts = (function(){
+  var saved = loadJSON(LS.prompts, null);
+  if (saved && Array.isArray(saved.prompts) && saved.prompts.length){
+    if ((saved.seedVersion || 1) < SEED_VERSION){
+      var have = {};
+      saved.prompts.forEach(function(p){ have[p.id] = true; have["t:" + p.title] = true; });
+      SEED_PROMPTS.forEach(function(p){
+        if (p.id >= 79 && !have[p.id] && !have["t:" + p.title])
+          saved.prompts.push(JSON.parse(JSON.stringify(p)));
+      });
+      saveJSON(LS.prompts, {version:1, seedVersion:SEED_VERSION, prompts:saved.prompts});
+    }
+    return saved.prompts;
+  }
+  return JSON.parse(JSON.stringify(SEED_PROMPTS));
+})();
+var personality = loadJSON(LS.personality, {enabled:false, preset:"", custom:""});
+var styleMemory = loadJSON(LS.style, {});
+var activeCat = "__all";
+var query = "";
+
+function persistPrompts(){ saveJSON(LS.prompts, {version:1, seedVersion:SEED_VERSION, prompts:prompts}); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function $(id){ return document.getElementById(id); }
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+}
+function copyText(text){
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false; try{ ok = document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta); return ok;
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text).then(function(){ return true; }, function(){ return fallback(); });
+  }
+  return Promise.resolve(fallback());
+}
+
+/* ================= 欄位偵測 ================= */
+var PLACEHOLDER_RE = /［([^］\n]{1,80})］|【([^】\n]{1,80})】|\[([^\]\n]{1,80})\]/g;
+var SUGGESTION_RULES = [
+  [/音樂/,["輕快流行","抒情鋼琴","熱血搖滾"]],[/氛圍/,["溫馨療癒","熱血勵志","懸疑緊張"]],
+  [/色系/,["莫蘭迪色系","大地色系","黑白極簡"]],[/風格|版面/,["簡約清新","現代商務簡約","柔和護眼排版"]],
+  [/語言/,["英文","日文","韓文"]],[/艙等/,["經濟艙","豪華經濟艙","商務艙"]],
+  [/季節/,["春天","夏天","秋天","冬天"]],[/出發地/,["桃園","台北","高雄"]],
+  [/目的地/,["東京","大阪","京都"]],[/同行者/,["夫妻兩人","親子家庭","朋友同行"]],
+  [/興趣/,["美食","自然景觀","歷史文化"]],[/場合/,["日常上班","約會聚餐","正式場合"]],
+  [/心情/,["想放鬆","想振奮精神","睡前助眠"]],[/顏色/,["黑色","白色","深藍色"]],
+  [/運鏡/,["緩慢推進","環繞拍攝","固定鏡頭"]],[/場景/,["城市夜景","海邊日落","山林清晨"]],
+  [/器材/,["啞鈴","彈力帶","徒手無器材"]],[/傷病|限制/,["膝蓋不適","下背痛","無特別限制"]],
+  [/金額|預算|價格/,["1,000","3,000","5,000"]],[/^目標$/,["減重","增肌","維持體能"]],
+  [/頁碼/,["1–5","6–10","11–20"]],[/類型/,["紀錄片","喜劇","教學影片"]],
+  [/城市/,["桃園","台北","高雄"]],[/程度|難度/,["入門","中級","進階"]],
+  [/職位/,["產品經理","行銷專員","軟體工程師"]],[/食材/,["雞蛋","雞胸肉","高麗菜"]],
+  [/欄位/,["官方網站","聯絡電話","成立年份"]],[/指定部位/,["外套","招牌文字","背景"]],
+  [/時間範圍/,["晚上 10:00–早上 7:00","晚上 11:00–早上 6:00"]],
+  [/時間/,["晚上 9:00","晚上 10:00","早上 7:00"]],
+  [/天數/,["3","5","7"]],[/秒數/,["15","30","60"]],[/分鐘/,["15","30","60"]],
+  [/題數/,["10","20","30"]],[/時數/,["1","2","3"]],[/人數/,["2","4","6"]],
+  [/尺寸/,["180","240","300"]],[/角色/,["資深產品經理","資深行銷顧問","資深工程師"]],
+  [/任務/,["寫一份企劃書","整理會議紀錄","規劃一趟旅行"]]
+];
+function fieldSuggestions(inner, label){
+  function splitOpts(s){ return s.split(/[／/]/).map(function(p){ return p.trim(); })
+    .filter(function(p){ return p && p.length <= 30; }); }
+  var m = inner.match(/例如[:：]?\s*(.+)$/);
+  if (m){ var o = splitOpts(m[1]); if (o.length) return o.slice(0,4); }
+  if (inner.indexOf("／") >= 0){ var o2 = splitOpts(inner); if (o2.length > 1) return o2.slice(0,4); }
+  for (var i = 0; i < SUGGESTION_RULES.length; i++){
+    if (SUGGESTION_RULES[i][0].test(label)) return SUGGESTION_RULES[i][1];
+  }
+  return [];
+}
+function parseFields(prompt){
+  var segments = [], fields = [], last = 0, match;
+  PLACEHOLDER_RE.lastIndex = 0;
+  while ((match = PLACEHOLDER_RE.exec(prompt)) !== null){
+    if (match.index > last) segments.push({type:"text", value:prompt.slice(last, match.index)});
+    var inner = (match[1] || match[2] || match[3] || "").trim();
+    var label = inner.split(/，?例如/)[0].trim() || inner;
+    fields.push({raw:match[0], label:label, displayLabel:label,
+      suggestions:fieldSuggestions(inner, label), multiline:/貼上/.test(label)});
+    segments.push({type:"field", index:fields.length - 1});
+    last = match.index + match[0].length;
+  }
+  if (last < prompt.length) segments.push({type:"text", value:prompt.slice(last)});
+  var totals = {}, seen = {};
+  fields.forEach(function(f){ totals[f.label] = (totals[f.label] || 0) + 1; });
+  fields.forEach(function(f){
+    if (totals[f.label] > 1){ seen[f.label] = (seen[f.label] || 0) + 1;
+      f.displayLabel = f.label + "（第 " + seen[f.label] + " 處）"; }
+  });
+  return {segments:segments, fields:fields};
+}
+function applyValues(parsed, values){
+  return parsed.segments.map(function(seg){
+    if (seg.type === "text") return seg.value;
+    var v = values[seg.index] || "";
+    return v.trim() ? v : parsed.fields[seg.index].raw;
+  }).join("");
+}
+function styleSuffix(choice){
+  if (!choice) return "";
+  var preset = STYLE_PRESETS.filter(function(p){ return p.name === choice.preset; })[0];
+  var parts = [];
+  if (preset) parts.push("請以「" + preset.name + "」的風格與配色呈現：" + preset.instruction + "。");
+  if (choice.custom && choice.custom.trim()) parts.push(choice.custom.trim());
+  return parts.length ? "\n\n【呈現風格與配色】" + parts.join("") : "";
+}
+function personalitySuffix(){
+  if (!personality.enabled) return "";
+  var preset = PERSONALITY_PRESETS.filter(function(p){ return p.name === personality.preset; })[0];
+  var parts = [];
+  if (preset) parts.push("請以「" + preset.name + "」的個性回覆：" + preset.instruction + "。");
+  if (personality.custom && personality.custom.trim()) parts.push(personality.custom.trim());
+  return parts.length ? "\n\n【回覆個性】" + parts.join("") : "";
+}
+
+/* ================= 列表渲染 ================= */
+function categories(){
+  var present = {};
+  prompts.forEach(function(p){ present[p.category] = (present[p.category] || 0) + 1; });
+  var ordered = CATEGORY_ORDER.filter(function(c){ return present[c]; });
+  Object.keys(present).forEach(function(c){ if (ordered.indexOf(c) < 0) ordered.push(c); });
+  return ordered.map(function(c){ return {name:c, count:present[c]}; });
+}
+function filtered(){
+  var q = query.trim().toLowerCase();
+  return prompts.filter(function(p){
+    if (activeCat === "__fav" && !p.favorite) return false;
+    if (activeCat !== "__all" && activeCat !== "__fav" && p.category !== activeCat) return false;
+    if (!q) return true;
+    return (p.title + " " + p.description + " " + p.prompt + " " + p.tool + " " + p.category)
+      .toLowerCase().indexOf(q) >= 0;
+  });
+}
+function render(){
+  var cats = categories();
+  $("stat-total").textContent = prompts.length;
+  $("stat-fav").textContent = prompts.filter(function(p){ return p.favorite; }).length;
+  $("stat-cat").textContent = cats.length;
+  var chips = [{key:"__all", name:"全部", count:prompts.length},
+               {key:"__fav", name:"★ 收藏", count:prompts.filter(function(p){ return p.favorite; }).length}]
+    .concat(cats.map(function(c){ return {key:c.name, name:c.name, count:c.count}; }));
+  $("chips").innerHTML = chips.map(function(c){
+    return '<button type="button" class="chip' + (activeCat === c.key ? " active" : "") +
+      '" data-cat="' + esc(c.key) + '">' + esc(c.name) + '<span class="n">' + c.count + "</span></button>";
+  }).join("");
+  Array.prototype.forEach.call($("chips").children, function(btn){
+    btn.addEventListener("click", function(){ activeCat = btn.getAttribute("data-cat"); render(); });
+  });
+
+  var list = filtered();
+  $("result-note").textContent = "顯示 " + list.length + " / " + prompts.length + " 則" +
+    (query.trim() ? "（搜尋「" + query.trim() + "」）" : "");
+  if (!list.length){
+    $("grid").innerHTML = '<div class="empty">找不到符合的提示詞。<br>換個關鍵字，或按「＋ 新增」自己加一則。</div>';
+    return;
+  }
+  $("grid").innerHTML = list.map(function(p){
+    var n = parseFields(p.prompt).fields.length;
+    return '<article class="card" data-open="' + p.id + '" tabindex="0" role="button" aria-label="開啟：' + esc(p.title) + '">' +
+      '<div class="card-top">' +
+        (p.num ? '<span class="badge num">第 ' + p.num + ' 招</span>' : "") +
+        '<span class="badge">' + esc(p.category) + '</span>' +
+        '<span class="badge tool">' + esc(p.tool) + "</span>" +
+        (p.source === "custom" ? '<span class="badge tool">自訂</span>' : "") +
+        (p.source === "original-tw" ? '<span class="badge tool">自寫範例</span>' : "") +
+      "</div>" +
+      "<h3>" + esc(p.title) + "</h3>" +
+      '<p class="desc">' + esc(p.description) + "</p>" +
+      '<div class="card-foot">' +
+        (n ? '<span class="fields-note">✏️ ' + n + " 個可填欄位</span>" : '<span class="fields-note">可直接複製</span>') +
+        '<button type="button" class="icon-btn' + (p.favorite ? " faved" : "") + '" data-fav="' + p.id +
+          '" aria-label="' + (p.favorite ? "取消收藏" : "加入收藏") + '">' + (p.favorite ? "★" : "☆") + "</button>" +
+        '<button type="button" class="icon-btn" data-copy="' + p.id + '" aria-label="複製提示詞">⧉</button>' +
+      "</div></article>";
+  }).join("");
+  Array.prototype.forEach.call($("grid").querySelectorAll("[data-open]"), function(card){
+    card.addEventListener("click", function(e){
+      if (e.target.closest("[data-fav],[data-copy]")) return;
+      openDetail(Number(card.getAttribute("data-open")));
+    });
+    card.addEventListener("keydown", function(e){
+      if (e.key === "Enter" || e.key === " "){ e.preventDefault();
+        openDetail(Number(card.getAttribute("data-open"))); }
+    });
+  });
+  Array.prototype.forEach.call($("grid").querySelectorAll("[data-fav]"), function(btn){
+    btn.addEventListener("click", function(){
+      var p = byId(Number(btn.getAttribute("data-fav")));
+      p.favorite = !p.favorite; persistPrompts(); render();
+      toast(p.favorite ? "已加入收藏 ★" : "已取消收藏");
+    });
+  });
+  Array.prototype.forEach.call($("grid").querySelectorAll("[data-copy]"), function(btn){
+    btn.addEventListener("click", function(){
+      var p = byId(Number(btn.getAttribute("data-copy")));
+      copyText(p.prompt + styleSuffix(styleMemory[p.category]) + personalitySuffix())
+        .then(function(ok){ toast(ok ? "提示詞已複製" : "複製失敗，請點開卡片手動複製"); });
+    });
+  });
+}
+function byId(id){ return prompts.filter(function(p){ return p.id === id; })[0]; }
+
+/* ================= 詳情 ================= */
+var detail = null;
+function openDetail(id){
+  var p = byId(id); if (!p) return;
+  var parsed = parseFields(p.prompt);
+  detail = {prompt:p, parsed:parsed, values:parsed.fields.map(function(){ return ""; }),
+    style:Object.assign({preset:"", custom:""}, styleMemory[p.category] || {}),
+    remember:!!styleMemory[p.category], deleteArmed:false};
+  renderDetail();
+  $("overlay-detail").classList.add("open");
+}
+function detailFullText(){
+  return applyValues(detail.parsed, detail.values) +
+    styleSuffix(detail.style) + personalitySuffix();
+}
+function renderDetail(){
+  var p = detail.prompt, parsed = detail.parsed;
+  var filled = detail.values.filter(function(v){ return v.trim(); }).length;
+  var fieldsHtml = "";
+  if (parsed.fields.length){
+    fieldsHtml = '<div class="panel"><h3>✏️ 偵測到可替換欄位</h3>' +
+      '<p class="hint">點建議選項或直接填寫，即時套入下方提示詞。已填 ' + filled + " / " + parsed.fields.length + " 個。</p>" +
+      parsed.fields.map(function(f, i){
+        return '<div class="field"><label for="field-' + i + '">' + esc(f.displayLabel) + "</label>" +
+          (f.suggestions.length ? '<div class="suggest">' + f.suggestions.map(function(s){
+            return '<button type="button" data-suggest="' + i + '" data-value="' + esc(s) + '"' +
+              (detail.values[i] === s ? ' class="picked"' : "") + ">" + esc(s) + "</button>";
+          }).join("") + "</div>" : "") +
+          (f.multiline
+            ? '<textarea id="field-' + i + '" rows="3" data-field="' + i + '" placeholder="貼上' + esc(f.label.replace(/^貼上/, "")) + '…">' + esc(detail.values[i]) + "</textarea>"
+            : '<input id="field-' + i + '" data-field="' + i + '" value="' + esc(detail.values[i]) + '" placeholder="輸入 ' + esc(f.label) + '…">') +
+          "</div>";
+      }).join("") + "</div>";
+  }
+  var preset = STYLE_PRESETS.filter(function(x){ return x.name === detail.style.preset; })[0];
+  var styleHtml = '<details class="style-box"' + (detail.style.preset || detail.style.custom ? " open" : "") + ">" +
+    "<summary>🎨 呈現風格與配色 <span class=\"sub\">點此展開／收合，複製時附在提示詞後</span></summary>" +
+    '<div class="preset-grid">' + STYLE_PRESETS.map(function(s){
+      return '<button type="button" class="preset' + (detail.style.preset === s.name ? " active" : "") +
+        '" data-style="' + esc(s.name) + '"><span class="sw">' +
+        s.swatches.map(function(c){ return '<i style="background:' + c + '"></i>'; }).join("") +
+        "</span>" + esc(s.name) + "</button>";
+    }).join("") + "</div>" +
+    (preset ? '<p class="preset-desc">' + esc(preset.instruction) + "</p>" : "") +
+    '<div class="field"><label for="style-custom">呈現風格與版面調性（可自由輸入）</label>' +
+    '<input id="style-custom" value="' + esc(detail.style.custom) + '" placeholder="例如：編輯雜誌感大留白、手繪筆記本風、極簡"></div>' +
+    '<label class="check"><input type="checkbox" id="style-remember"' + (detail.remember ? " checked" : "") +
+    "> 記住並套用到「" + esc(p.category) + "」同類全部</label></details>";
+
+  $("sheet-detail").innerHTML =
+    '<div class="sheet-head"><div style="flex:1"><div class="card-top">' +
+      (p.num ? '<span class="badge num">第 ' + p.num + ' 招</span>' : "") +
+      '<span class="badge">' + esc(p.category) + '</span><span class="badge tool">' + esc(p.tool) + "</span>" +
+      (personality.enabled && personalitySuffix() ? '<span class="tag-on">🎭 個性全站套用中</span>' : "") +
+    "</div><h2>" + esc(p.title) + '</h2><p class="desc">' + esc(p.description) + "</p></div>" +
+    '<button type="button" class="close" data-close aria-label="關閉">✕</button></div>' +
+    fieldsHtml + styleHtml +
+    '<div class="preview-label">完整提示詞' +
+      (parsed.fields.length ? '<span class="prog">未填欄位會以橘色標示，複製時保留原欄位標記</span>' : "") + "</div>" +
+    '<div class="preview" id="detail-preview"></div>' +
+    '<div class="sheet-actions">' +
+      '<button type="button" class="btn" id="d-fav">' + (p.favorite ? "★ 已收藏" : "☆ 加入收藏") + "</button>" +
+      '<button type="button" class="btn primary" id="d-copy">📋 一鍵複製完整提示詞</button>' +
+    "</div>" +
+    '<div class="mini-row">' +
+      '<button type="button" class="btn small" id="d-gemini">✦ 複製並開啟 Gemini</button>' +
+      '<button type="button" class="btn small" id="d-edit">編輯</button>' +
+      '<button type="button" class="btn small danger" id="d-delete">' +
+        (detail.deleteArmed ? "確定刪除這一則？" : "刪除") + "</button>" +
+    "</div>";
+  updatePreview();
+
+  $("sheet-detail").querySelector("[data-close]").addEventListener("click", closeOverlays);
+  Array.prototype.forEach.call($("sheet-detail").querySelectorAll("[data-field]"), function(input){
+    input.addEventListener("input", function(){
+      detail.values[Number(input.getAttribute("data-field"))] = input.value;
+      updatePreview(); syncSuggestPicked();
+    });
+  });
+  Array.prototype.forEach.call($("sheet-detail").querySelectorAll("[data-suggest]"), function(btn){
+    btn.addEventListener("click", function(){
+      var i = Number(btn.getAttribute("data-suggest"));
+      detail.values[i] = btn.getAttribute("data-value");
+      var input = $("field-" + i); if (input) input.value = detail.values[i];
+      updatePreview(); syncSuggestPicked();
+    });
+  });
+  Array.prototype.forEach.call($("sheet-detail").querySelectorAll("[data-style]"), function(btn){
+    btn.addEventListener("click", function(){
+      var name = btn.getAttribute("data-style");
+      detail.style.preset = detail.style.preset === name ? "" : name;
+      saveStyleMemory(); renderDetail();
+    });
+  });
+  $("style-custom").addEventListener("input", function(e){
+    detail.style.custom = e.target.value; saveStyleMemory(); updatePreview();
+  });
+  $("style-remember").addEventListener("change", function(e){
+    detail.remember = e.target.checked; saveStyleMemory();
+    toast(detail.remember ? "已記住，將套用到同分類全部" : "已取消同類套用");
+  });
+  $("d-fav").addEventListener("click", function(){
+    p.favorite = !p.favorite; persistPrompts(); render(); renderDetail();
+  });
+  $("d-copy").addEventListener("click", function(){
+    copyText(detailFullText()).then(function(ok){
+      toast(ok ? "完整提示詞已複製，貼到 Gemini 就能用" : "複製失敗，請手動選取上方文字");
+    });
+  });
+  $("d-gemini").addEventListener("click", function(){
+    copyText(detailFullText()).then(function(ok){
+      toast(ok ? "已複製，開啟 Gemini 後貼上即可" : "開啟 Gemini 中（複製失敗請回來手動複製）");
+      window.open(GEMINI_URL, "_blank", "noopener");
+    });
+  });
+  $("d-edit").addEventListener("click", function(){ openEditor(p); });
+  $("d-delete").addEventListener("click", function(){
+    if (!detail.deleteArmed){ detail.deleteArmed = true; renderDetail(); return; }
+    prompts = prompts.filter(function(x){ return x.id !== p.id; });
+    persistPrompts(); closeOverlays(); render(); toast("已刪除「" + p.title + "」");
+  });
+}
+function syncSuggestPicked(){
+  Array.prototype.forEach.call($("sheet-detail").querySelectorAll("[data-suggest]"), function(btn){
+    var i = Number(btn.getAttribute("data-suggest"));
+    btn.classList.toggle("picked", detail.values[i] === btn.getAttribute("data-value"));
+  });
+}
+function updatePreview(){
+  var el = $("detail-preview"); if (!el) return;
+  var html = detail.parsed.segments.map(function(seg){
+    if (seg.type === "text") return esc(seg.value);
+    var v = detail.values[seg.index] || "";
+    return v.trim() ? esc(v) : "<mark>" + esc(detail.parsed.fields[seg.index].raw) + "</mark>";
+  }).join("");
+  el.innerHTML = html + esc(styleSuffix(detail.style) + personalitySuffix());
+}
+function saveStyleMemory(){
+  if (!detail) return;
+  if (detail.remember && (detail.style.preset || detail.style.custom.trim())){
+    styleMemory[detail.prompt.category] = {preset:detail.style.preset, custom:detail.style.custom};
+  } else if (!detail.remember){
+    delete styleMemory[detail.prompt.category];
+  }
+  saveJSON(LS.style, styleMemory);
+}
+
+/* ================= 新增 / 編輯 ================= */
+var editorTab = "manual";
+function openEditor(existing, prefillPrompt){
+  editorTab = "manual";
+  var p = existing || {id:null, title:"", category:"", tool:"Gemini", description:"", prompt:prefillPrompt || ""};
+  var catOptions = categories().map(function(c){ return '<option value="' + esc(c.name) + '">'; }).join("");
+  $("sheet-editor").innerHTML =
+    '<div class="sheet-head"><h2>' + (existing ? "編輯提示詞" : "新增提示詞") + "</h2>" +
+    '<button type="button" class="close" data-close aria-label="關閉">✕</button></div>' +
+    (existing ? "" :
+      '<div class="tabs"><button type="button" class="tab active" data-tab="manual">手動新增</button>' +
+      '<button type="button" class="tab" data-tab="principles">八原則檢核調整</button></div>') +
+    '<div id="editor-manual"><form class="form" id="editor-form">' +
+      '<label>標題<input name="title" required value="' + esc(p.title) + '" placeholder="例如：把會議紀錄變待辦清單"></label>' +
+      '<div class="form-2"><label>分類<input name="category" list="cat-list" required value="' + esc(p.category) +
+        '" placeholder="選現有或自訂新分類"><datalist id="cat-list">' + catOptions + "</datalist></label>" +
+      '<label>適用工具<input name="tool" required value="' + esc(p.tool) + '" placeholder="Gemini / Search / Maps…"></label></div>' +
+      '<label>重點說明<textarea name="description" rows="2" placeholder="這一招解決什麼問題、怎麼用">' + esc(p.description) + "</textarea></label>" +
+      '<label>提示詞內容<span class="hint">用［方括號］標示可替換欄位，開啟卡片時會自動變成填寫欄位；欄位裡寫「正式／活潑」會變成建議選項。</span>' +
+      '<textarea name="prompt" rows="6" required placeholder="例如：請幫我把［主題］整理成［正式／活潑］語氣的貼文…">' + esc(p.prompt) + "</textarea></label>" +
+      '<div class="sheet-actions"><button type="button" class="btn" data-close>取消</button>' +
+      '<button type="submit" class="btn primary">' + (existing ? "儲存修改" : "新增到儀表板") + "</button></div>" +
+    "</form></div>" +
+    (existing ? "" : '<div id="editor-principles" hidden>' + principlesHtml() + "</div>");
+  $("overlay-editor").classList.add("open");
+  bindClose($("sheet-editor"));
+  Array.prototype.forEach.call($("sheet-editor").querySelectorAll("[data-tab]"), function(tab){
+    tab.addEventListener("click", function(){
+      editorTab = tab.getAttribute("data-tab");
+      Array.prototype.forEach.call($("sheet-editor").querySelectorAll("[data-tab]"), function(t){
+        t.classList.toggle("active", t === tab);
+      });
+      $("editor-manual").hidden = editorTab !== "manual";
+      $("editor-principles").hidden = editorTab !== "principles";
+    });
+  });
+  $("editor-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var fd = new FormData(e.target);
+    var data = {title:String(fd.get("title")).trim(), category:String(fd.get("category")).trim(),
+      tool:String(fd.get("tool")).trim(), description:String(fd.get("description")).trim(),
+      prompt:String(fd.get("prompt")).trim()};
+    if (!data.title || !data.category || !data.prompt){ toast("標題、分類、提示詞都要填"); return; }
+    if (existing){ Object.assign(existing, data); toast("已儲存修改"); }
+    else {
+      var id = prompts.reduce(function(m, x){ return Math.max(m, x.id); }, 0) + 1;
+      prompts.unshift(Object.assign({id:id, num:null, source:"custom", favorite:false}, data));
+      toast("已新增「" + data.title + "」");
+    }
+    persistPrompts(); closeOverlays(); render();
+  });
+  if (!existing) bindPrinciples();
+}
+function principlesHtml(){
+  return '<p class="desc">貼上你手邊的提示詞，勾選原則後產生一段「檢核提示詞」，複製到 Gemini 就能請 AI 依原則檢核、調整；調整好的版本再貼回手動新增即可入庫。</p>' +
+    '<form class="form" id="principles-form">' +
+    '<label>原始提示詞<textarea name="original" rows="5" placeholder="貼上想檢核調整的提示詞…"></textarea></label>' +
+    '<div><b>套用的原則</b><div class="principles">' +
+    PRINCIPLES.map(function(pr, i){
+      return '<label class="check"><input type="checkbox" name="principle" value="' + i + '" checked>' +
+        "<span>" + (i + 1) + ". " + esc(pr.name) + '<span class="q">「' + esc(pr.quote) + "」</span></span></label>";
+    }).join("") + "</div></div>" +
+    '<div class="preview-label">檢核提示詞預覽</div><div class="preview" id="principles-preview"></div>' +
+    '<div class="sheet-actions"><button type="button" class="btn" id="pr-to-manual">帶入新增表單</button>' +
+    '<button type="button" class="btn primary" id="pr-copy">📋 複製檢核提示詞</button></div>' +
+    '<div class="mini-row"><button type="button" class="btn small" id="pr-gemini">✦ 複製並開啟 Gemini</button></div></form>';
+}
+function principlesText(){
+  var form = $("principles-form"); if (!form) return "";
+  var original = form.querySelector('[name="original"]').value.trim();
+  var picked = Array.prototype.filter.call(
+    form.querySelectorAll('[name="principle"]:checked'),
+    function(){ return true; }).map(function(c){ return PRINCIPLES[Number(c.value)]; });
+  if (!original) return "（先在上方貼上原始提示詞，這裡會即時產生檢核提示詞）";
+  if (!picked.length) return "（至少勾選一項原則）";
+  var lines = picked.map(function(pr, i){ return (i + 1) + ". " + pr.name + "：「" + pr.quote + "」"; });
+  return "請依以下原則檢核並調整我的提示詞，先給檢核報告（最關鍵問題、缺漏、假設、模糊詞對照），再給出調整後可直接使用的版本；可替換的部分用［方括號］標示。\n\n" +
+    lines.join("\n") + "\n\n【我的原始提示詞】\n" + original;
+}
+function bindPrinciples(){
+  var form = $("principles-form"); if (!form) return;
+  function refresh(){ $("principles-preview").textContent = principlesText(); }
+  form.addEventListener("input", refresh); refresh();
+  $("pr-copy").addEventListener("click", function(){
+    var text = principlesText();
+    if (text.charAt(0) === "（"){ toast(text); return; }
+    copyText(text).then(function(ok){ toast(ok ? "檢核提示詞已複製" : "複製失敗，請手動選取預覽文字"); });
+  });
+  $("pr-gemini").addEventListener("click", function(){
+    var text = principlesText();
+    if (text.charAt(0) === "（"){ toast(text); return; }
+    copyText(text).then(function(){ window.open(GEMINI_URL, "_blank", "noopener"); });
+  });
+  $("pr-to-manual").addEventListener("click", function(){
+    var original = form.querySelector('[name="original"]').value;
+    var tab = $("sheet-editor").querySelector('[data-tab="manual"]');
+    if (tab) tab.click();
+    var ta = $("editor-form").querySelector('[name="prompt"]');
+    if (ta && original.trim()) ta.value = original;
+    toast("已帶入新增表單，補上標題與分類即可");
+  });
+}
+
+/* ================= 個性 ================= */
+function openPersonality(){
+  var preset = PERSONALITY_PRESETS.filter(function(x){ return x.name === personality.preset; })[0];
+  $("sheet-personality").innerHTML =
+    '<div class="sheet-head"><h2>🎭 個性全站套用</h2>' +
+    '<button type="button" class="close" data-close aria-label="關閉">✕</button></div>' +
+    '<p class="desc">一次設定你的個人風格，開啟後每張卡複製時都會自動附上個性指示。</p>' +
+    '<label class="check"><input type="checkbox" id="pers-enabled"' + (personality.enabled ? " checked" : "") +
+    "> <b>開啟全站套用</b></label>" +
+    '<div class="preset-grid">' + PERSONALITY_PRESETS.map(function(s){
+      return '<button type="button" class="preset' + (personality.preset === s.name ? " active" : "") +
+        '" data-pers="' + esc(s.name) + '">' + esc(s.name) + "</button>";
+    }).join("") + "</div>" +
+    (preset ? '<p class="preset-desc">' + esc(preset.instruction) + "</p>" : "") +
+    '<div class="field"><label for="pers-custom">自訂補充（選填，會跟預設一起附上）</label>' +
+    '<input id="pers-custom" value="' + esc(personality.custom) + '" placeholder="例如：多用條列、結尾加一句行動呼籲"></div>' +
+    '<div class="sheet-actions"><button type="button" class="btn primary" data-close>完成</button></div>';
+  $("overlay-personality").classList.add("open");
+  bindClose($("sheet-personality"));
+  $("pers-enabled").addEventListener("change", function(e){
+    personality.enabled = e.target.checked; saveJSON(LS.personality, personality);
+    toast(personality.enabled ? "個性全站套用已開啟" : "個性全站套用已關閉");
+  });
+  Array.prototype.forEach.call($("sheet-personality").querySelectorAll("[data-pers]"), function(btn){
+    btn.addEventListener("click", function(){
+      var name = btn.getAttribute("data-pers");
+      personality.preset = personality.preset === name ? "" : name;
+      saveJSON(LS.personality, personality); openPersonality();
+    });
+  });
+  $("pers-custom").addEventListener("input", function(e){
+    personality.custom = e.target.value; saveJSON(LS.personality, personality);
+  });
+}
+
+/* ================= 發布到 GitHub ================= */
+function download(filename, content, type){
+  var blob = new Blob([content], {type:type || "text/html;charset=utf-8"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+}
+function bakedIndexHtml(){
+  var seed = JSON.stringify(prompts).replace(/</g, "\\u003c");
+  return PAGE_SOURCE.replace(/\/\*SEED_START\*\/[\s\S]*?\/\*SEED_END\*\//,
+    "/*SEED_START*/" + seed + "/*SEED_END*/");
+}
+function openPublish(){
+  $("sheet-publish").innerHTML =
+    '<div class="sheet-head"><h2>發布到 GitHub Pages</h2>' +
+    '<button type="button" class="close" data-close aria-label="關閉">✕</button></div>' +
+    '<p class="desc">這一頁就是完整的靜態網站，單一檔案、免後端。下載的 index.html 會內含你目前的 ' +
+      prompts.length + ' 則提示詞（含自訂與收藏標記），照下面四步就能公開上線。</p>' +
+    '<ol class="steps">' +
+      "<li>登入 GitHub，右上角 <b>＋ → New repository</b>，取個名字（例如 <code>gemini-prompts-hub</code>），選 <b>Public</b> 後建立。</li>" +
+      "<li>在 repo 頁面點 <b>Add file → Upload files</b>，把下載的 <code>index.html</code>（和可選的 <code>README.md</code>）拖進去，按 <b>Commit changes</b>。</li>" +
+      "<li>進 <b>Settings → Pages</b>，Source 選 <b>Deploy from a branch</b>，Branch 選 <code>main</code> / <code>(root)</code>，按 Save。</li>" +
+      "<li>等 1–2 分鐘，網址就是 <code>https://你的帳號.github.io/repo名稱/</code>，之後更新只要重新上傳 index.html 覆蓋即可。</li>" +
+    "</ol>" +
+    '<p class="desc">提醒：發布後訪客看到的是下載當下內含的資料；訪客自己新增／收藏的內容只存在他們自己的瀏覽器，不會回寫到你的 repo。你之後新增了提示詞，重新下載再上傳覆蓋即可。</p>' +
+    '<div class="sheet-actions"><button type="button" class="btn" id="dl-readme">下載 README.md</button>' +
+    '<button type="button" class="btn primary" id="dl-index">⬇ 下載 index.html</button></div>';
+  $("overlay-publish").classList.add("open");
+  bindClose($("sheet-publish"));
+  $("dl-index").addEventListener("click", function(){
+    download("index.html", bakedIndexHtml());
+    toast("index.html 已下載，上傳到 GitHub repo 即可");
+  });
+  $("dl-readme").addEventListener("click", function(){
+    download("README.md",
+      "# Google AI 提示詞儀表板\n\n" +
+      "Google 官方 2026 年 70 個 AI 技巧繁體中文整理，加上八項提示詞檢核原則與 32 則台灣在地題材自寫範例。\n" +
+      "搜尋、分類、欄位填寫、風格配色、個性全站套用，一鍵複製貼到 Gemini 使用。\n\n" +
+      "## 使用\n\n直接開啟 GitHub Pages 網址即可；本 repo 只有一個 `index.html`，純靜態、免後端。\n" +
+      "新增與收藏存在訪客自己的瀏覽器，可用頁面上的匯出／匯入 JSON 備份。\n\n" +
+      "## 內容來源\n\nGoogle 官方部落格《70 ways to use AI in 2026》：\n" +
+      "https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026/\n",
+      "text/markdown;charset=utf-8");
+    toast("README.md 已下載");
+  });
+}
+
+/* ================= 匯出 / 匯入 ================= */
+function exportJson(){
+  download("prompts-backup.json",
+    JSON.stringify({app:"google-ai-prompts-dashboard", version:1,
+      exportedAt:new Date().toISOString(), prompts:prompts}, null, 2),
+    "application/json;charset=utf-8");
+  toast("已匯出 " + prompts.length + " 則提示詞 JSON");
+}
+function importJson(file){
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var data = JSON.parse(String(reader.result));
+      var list = Array.isArray(data) ? data : data.prompts;
+      if (!Array.isArray(list) || !list.length) throw new Error("empty");
+      var clean = list.filter(function(p){
+        return p && typeof p.title === "string" && typeof p.prompt === "string";
+      }).map(function(p, i){
+        return {id:i + 1, num:typeof p.num === "number" ? p.num : null,
+          title:p.title, category:String(p.category || "未分類"), tool:String(p.tool || "Gemini"),
+          description:String(p.description || ""), prompt:p.prompt,
+          source:String(p.source || "custom"), favorite:!!p.favorite};
+      });
+      if (!clean.length) throw new Error("empty");
+      prompts = clean; activeCat = "__all"; persistPrompts(); render();
+      toast("已匯入 " + clean.length + " 則提示詞");
+    }catch(e){ toast("匯入失敗：檔案格式不正確"); }
+  };
+  reader.readAsText(file);
+}
+
+/* ================= 通用 ================= */
+function closeOverlays(){
+  Array.prototype.forEach.call(document.querySelectorAll(".overlay"), function(o){
+    o.classList.remove("open");
+  });
+}
+function bindClose(sheet){
+  Array.prototype.forEach.call(sheet.querySelectorAll("[data-close]"), function(btn){
+    btn.addEventListener("click", closeOverlays);
+  });
+}
+Array.prototype.forEach.call(document.querySelectorAll(".overlay"), function(o){
+  o.addEventListener("click", function(e){ if (e.target === o) closeOverlays(); });
+});
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeOverlays(); });
+
+function applyTheme(theme){
+  document.documentElement.setAttribute("data-theme", theme);
+  $("btn-theme").textContent = theme === "dark" ? "☀️" : "🌙";
+}
+(function initTheme(){
+  var saved = null;
+  try{ saved = localStorage.getItem(LS.theme); }catch(e){}
+  if (saved !== "dark" && saved !== "light"){
+    saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  applyTheme(saved);
+})();
+
+$("search").addEventListener("input", function(e){ query = e.target.value; render(); });
+$("btn-add").addEventListener("click", function(){ openEditor(null); });
+$("btn-personality").addEventListener("click", openPersonality);
+$("btn-publish").addEventListener("click", openPublish);
+$("btn-export").addEventListener("click", exportJson);
+$("btn-import").addEventListener("click", function(){ $("import-file").click(); });
+$("import-file").addEventListener("change", function(e){
+  if (e.target.files && e.target.files[0]) importJson(e.target.files[0]);
+  e.target.value = "";
+});
+$("btn-theme").addEventListener("click", function(){
+  var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  applyTheme(next);
+  try{ localStorage.setItem(LS.theme, next); }catch(e){}
+});
+
+render();
+</script>
+</body>
+</html>
